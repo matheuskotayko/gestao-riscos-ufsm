@@ -7,6 +7,15 @@ export default [
     ignores: ["dist/**"],
   },
   {
+    // Arquivos de configuração rodam no Node, não no browser
+    files: ["*.config.js"],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+      },
+    },
+  },
+  {
     files: ["**/*.{js,jsx}"],
     languageOptions: {
       ecmaVersion: "latest",

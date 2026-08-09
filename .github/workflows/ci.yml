@@ -1,0 +1,132 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - feat/**
+      - tests/**
+      - refactor/**
+  pull_request:
+
+# Evita acumular execucoes concorrentes do mesmo branch
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Backend e frontend no mesmo job: a conta so consegue um runner por vez,
+  # jobs paralelos ficavam 15 min na fila e eram cancelados sem executar
+  quality-checks:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: gestao_risco_db
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d gestao_risco_db"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      SECRET_KEY: django-insecure-ci-key
+      DEBUG: "False"
+      DATABASE_NAME: gestao_risco_db
+      DATABASE_USER: postgres
+      DATABASE_PASSWORD: postgres
+      DATABASE_HOST: 127.0.0.1
+      DATABASE_PORT: 5432
+
+    steps:
+      - name: Clona o repositório
+        uses: actions/checkout@v5
+
+      - name: Configura o Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Instala dependências do backend
+        run: pip install -r requirements-dev.txt
+
+      - name: Executa linter do backend (Ruff)
+        run: python -m ruff check .
+
+      - name: Executa linter do backend (Pylint)
+        env:
+          DJANGO_SETTINGS_MODULE: src.gestao_risco.settings
+        run: python -m pylint src/gestao_risco src/usuarios src/riscos
+
+      - name: Executa testes do backend
+        run: python -m pytest --create-db
+
+      - name: Configura o Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Instala dependências do frontend
+        working-directory: src/frontend
+        run: npm install --prefer-offline
+
+      - name: Executa linter do frontend
+        working-directory: src/frontend
+        run: npm run lint
+
+      - name: Executa testes do frontend
+        working-directory: src/frontend
+        run: npm run test:run
+
+      - name: Executa build do frontend
+        working-directory: src/frontend
+        run: npm run build
+
+  docs:
+    needs: quality-checks
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Clona o repositório
+        uses: actions/checkout@v5
+
+      - name: Configura o Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Instala bibliotecas Python
+        run: pip install -r requirements-dev.txt
+
+      - name: Constrói páginas HTML com MkDocs
+        run: mkdocs build
+
+      - name: Configura o GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Envia dados para o GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/
+
+      - name: Publica páginas HTML no GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
