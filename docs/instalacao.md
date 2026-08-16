@@ -41,7 +41,7 @@ source .venv/bin/activate
 ## 4. Instalar dependências do backend
 
 ```bash
-pip install -r requirements-dev.txt
+pip install -r backend/requirements-dev.txt
 ```
 
 O arquivo `requirements-dev.txt` já inclui todas as dependências de produção (`requirements.txt`) e as ferramentas de desenvolvimento: pytest, pylint, ruff e mkdocs.
@@ -81,9 +81,10 @@ Suba o PostgreSQL com Docker Compose:
 docker compose up -d
 ```
 
-Depois, gere e aplique as migrations:
+Depois, gere e aplique as migrations (a partir de `backend/`):
 
 ```bash
+cd backend
 python manage.py makemigrations
 python manage.py migrate
 ```
@@ -116,31 +117,33 @@ Sigr@2025
 Instale as dependências do frontend:
 
 ```bash
-cd src/frontend
+cd frontend
 npm install
-cd ../..
+cd ..
 ```
 
 ## 9. Execução local
 
-Inicie o backend:
+Inicie o backend (a partir de `backend/`):
 
 ```bash
+cd backend
 python manage.py runserver
 ```
 
 Inicie o frontend em outro terminal:
 
 ```bash
-cd src/frontend
+cd frontend
 npm run dev
 ```
 
 ## 10. Validação
 
-Execute os testes automatizados:
+Execute os testes automatizados (a partir de `backend/`):
 
 ```bash
+cd backend
 python -m pytest
 ```
 

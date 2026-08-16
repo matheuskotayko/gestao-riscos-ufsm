@@ -55,17 +55,21 @@ jobs:
           cache: "pip"
 
       - name: Instala dependências do backend
+        working-directory: backend
         run: pip install -r requirements-dev.txt
 
       - name: Executa linter do backend (Ruff)
+        working-directory: backend
         run: python -m ruff check .
 
       - name: Executa linter do backend (Pylint)
+        working-directory: backend
         env:
-          DJANGO_SETTINGS_MODULE: src.gestao_risco.settings
-        run: python -m pylint src/gestao_risco src/usuarios src/riscos
+          DJANGO_SETTINGS_MODULE: gestao_risco.settings
+        run: python -m pylint gestao_risco usuarios riscos
 
       - name: Executa testes do backend
+        working-directory: backend
         run: python -m pytest --create-db
 
       - name: Configura o Node.js
@@ -74,19 +78,19 @@ jobs:
           node-version: "24"
 
       - name: Instala dependências do frontend
-        working-directory: src/frontend
+        working-directory: frontend
         run: npm install --prefer-offline
 
       - name: Executa linter do frontend
-        working-directory: src/frontend
+        working-directory: frontend
         run: npm run lint
 
       - name: Executa testes do frontend
-        working-directory: src/frontend
+        working-directory: frontend
         run: npm run test:run
 
       - name: Executa build do frontend
-        working-directory: src/frontend
+        working-directory: frontend
         run: npm run build
 
   docs:
@@ -114,7 +118,7 @@ jobs:
           cache: "pip"
 
       - name: Instala bibliotecas Python
-        run: pip install -r requirements-dev.txt
+        run: pip install -r backend/requirements-dev.txt
 
       - name: Constrói páginas HTML com MkDocs
         run: mkdocs build

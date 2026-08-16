@@ -1,6 +1,8 @@
 # Instruções para Rodar o Projeto (Gestão de Risco UFSM)
 
-Este guia resume a execução do projeto em **Windows 11** e em sistemas **Unix**, como **Ubuntu**.
+Este guia resume a execução do projeto em **Windows 11** e em sistemas **Unix**, como **Ubuntu**, sem Docker (backend e frontend rodando localmente). Para o caminho recomendado com Docker Compose, veja o [README](README.md).
+
+O código Python fica em `backend/` e o React em `frontend/`.
 
 ## 1. Pré-requisitos
 
@@ -34,13 +36,13 @@ source .venv/bin/activate
 Instale as dependências do backend:
 
 ```bash
-pip install -r requirements.txt
+pip install -r backend/requirements.txt
 pip install "psycopg[binary]"
 ```
 
 ## 3. Variáveis de ambiente
 
-Crie o `.env` a partir do exemplo.
+Crie um arquivo `.env` na raiz do projeto, a partir do modelo.
 
 No **Windows 11**:
 
@@ -59,70 +61,59 @@ cp .env.example .env
 Com o Docker em execução, suba o PostgreSQL:
 
 ```bash
-docker compose up -d
+docker compose up -d db
 ```
 
-## 5. Preparar o Django
+Depois, aplique as migrations:
 
 ```bash
-python manage.py makemigrations
+cd backend
 python manage.py migrate
 ```
 
-Opcionalmente, popule o sistema com dados realistas prontos para demonstração:
+## 5. Popular dados de apresentação (opcional)
+
+Para limpar o banco e inserir dados realistas prontos para demonstração:
 
 ```bash
 python manage.py seed_apresentacao
 ```
 
-Esse comando limpa o banco e cria 1 administrador, 9 gestores e 6 planos de risco cobrindo todas as categorias e níveis de risco.
+Limpa o banco e cria 1 administrador, 18 gestores (2 por setor, sendo 1 `gestor_adm` e 1 `gestor`) e 9 planos de risco cobrindo todas as categorias e níveis de risco.
+
+Senha padrão para todos os usuários (administrador e gestores):
+
+```text
+12345678
+```
 
 Acesso do administrador:
 
 ```text
 SIAPE: 9108567
-Senha: 12345678
-```
-
-Senha padrão dos gestores:
-
-```text
-Sigr@2025
-```
-
-Se necessário, também é possível criar um superusuário:
-
-```bash
-python manage.py createsuperuser
 ```
 
 ## 6. Rodar o backend
+
+Ainda dentro de `backend/`:
 
 ```bash
 python manage.py runserver
 ```
 
-O backend ficará disponível em:
+O backend ficará disponível em `http://localhost:8000/`.
 
-```text
-http://localhost:8000/
-```
+## 7. Frontend
 
-## 7. Rodar o frontend
-
-Em outro terminal:
+Em outro terminal, a partir da raiz do projeto:
 
 ```bash
-cd src/frontend
+cd frontend
 npm install
 npm run dev
 ```
 
-O frontend ficará disponível em:
-
-```text
-http://localhost:5173/
-```
+O frontend ficará disponível em `http://localhost:5173/`.
 
 ## 8. Endpoints principais
 
@@ -147,33 +138,23 @@ http://localhost:5173/
 
 ## 9. Validação
 
-Para executar os testes automatizados:
+A partir de `backend/`, com o ambiente virtual ativado:
 
 ```bash
+cd backend
 python -m pytest
-```
-
-Para validar o linter do backend:
-
-```bash
 python -m ruff check .
 ```
 
-Para validar o linter do frontend:
+Para validar o linter e o build do frontend, a partir de `frontend/`:
 
 ```bash
-cd src/frontend
+cd frontend
 npm run lint
-```
-
-Para validar o build do frontend:
-
-```bash
-cd src/frontend
 npm run build
 ```
 
-Para validar a documentação:
+Para validar a documentação, a partir da raiz:
 
 ```bash
 python -m mkdocs build

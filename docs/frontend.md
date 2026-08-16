@@ -9,7 +9,7 @@ O frontend foi desenvolvido com **React 18** e **Vite**, consumindo a API do bac
 A aplicação frontend está localizada em:
 
 ```text
-src/frontend/src/
+frontend/src/
 ```
 
 ### Páginas públicas
@@ -91,7 +91,7 @@ Registros desativados (riscos, planos de ação, monitoramentos, usuários) não
 O frontend utiliza um cliente Axios centralizado em:
 
 ```text
-src/frontend/src/services/api.js
+frontend/src/services/api.js
 ```
 
 Esse cliente:

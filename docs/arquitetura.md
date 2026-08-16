@@ -14,7 +14,7 @@ O sistema usa uma arquitetura web separada em três partes principais:
 flowchart TD
     usuario["Usuário no navegador"]
     frontend["Frontend React/Vite"]
-    axios["Cliente Axios<br/>src/frontend/src/services/api.js"]
+    axios["Cliente Axios<br/>frontend/src/services/api.js"]
     api["API Django REST Framework<br/>/api/"]
     apps["Apps Django<br/>usuarios e riscos"]
     orm["Django ORM"]
@@ -35,7 +35,8 @@ flowchart TD
 ## Organização de pastas
 
 ```text
-src/
+backend/
+|-- manage.py
 |-- gestao_risco/
 |   |-- settings.py
 |   |-- urls.py
@@ -55,23 +56,23 @@ src/
 |   |-- urls.py
 |   |-- exporters.py
 |   `-- migrations/
-`-- frontend/
-    `-- src/
-        |-- pages/
-        |-- components/
-        |-- context/
-        |-- services/
-        `-- utils/
+`-- tests/
+    |-- conftest.py
+    |-- unit/
+    |   |-- usuarios/
+    |   `-- riscos/
+    |-- component/
+    |   |-- usuarios/
+    |   `-- riscos/
+    `-- integration/
 
-tests/
-|-- conftest.py
-|-- unit/
-|   |-- usuarios/
-|   `-- riscos/
-|-- component/
-|   |-- usuarios/
-|   `-- riscos/
-`-- integration/
+frontend/
+`-- src/
+    |-- pages/
+    |-- components/
+    |-- context/
+    |-- services/
+    `-- utils/
 ```
 
 ## Arquitetura Django
@@ -175,7 +176,7 @@ No app `riscos`, existem endpoints para:
 As rotas raiz ficam em:
 
 ```text
-src/gestao_risco/urls.py
+backend/gestao_risco/urls.py
 ```
 
 Elas separam a API em dois grupos:
@@ -288,7 +289,7 @@ Proxy:    /api -> http://localhost:8000
 Essa configuração está em:
 
 ```text
-src/frontend/vite.config.js
+frontend/vite.config.js
 ```
 
 ## Arquivos estáticos em produção

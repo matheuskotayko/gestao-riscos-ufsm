@@ -20,10 +20,10 @@ Essa divisao facilita a leitura tecnica, a documentacao academica e a futura evo
 
 ## Estrutura atual
 
-Os testes agora ficam centralizados na pasta raiz `tests/`:
+Os testes agora ficam centralizados na pasta raiz `backend/tests/`:
 
 ```text
-tests/
+backend/tests/
   unit/
     usuarios/
     riscos/
@@ -37,33 +37,33 @@ Arquivos atualmente presentes:
 
 ### Unitarios
 
-- `tests/unit/usuarios/test_models.py`
-- `tests/unit/usuarios/test_serializers.py`
-- `tests/unit/usuarios/test_importacao_unidades.py`
-- `tests/unit/riscos/test_models.py`
-- `tests/unit/riscos/test_seed_data.py`
-- `tests/unit/riscos/test_serializers.py`
-- `tests/unit/riscos/test_exporters.py`
+- `backend/tests/unit/usuarios/test_models.py`
+- `backend/tests/unit/usuarios/test_serializers.py`
+- `backend/tests/unit/usuarios/test_importacao_unidades.py`
+- `backend/tests/unit/riscos/test_models.py`
+- `backend/tests/unit/riscos/test_seed_data.py`
+- `backend/tests/unit/riscos/test_serializers.py`
+- `backend/tests/unit/riscos/test_exporters.py`
 
 ### Componentes
 
-- `tests/component/usuarios/test_importar_unidades_ufsm.py`
-- `tests/component/usuarios/test_normalizar_setores_legados.py`
-- `tests/component/usuarios/test_views.py`
-- `tests/component/riscos/test_views.py`
+- `backend/tests/component/usuarios/test_importar_unidades_ufsm.py`
+- `backend/tests/component/usuarios/test_normalizar_setores_legados.py`
+- `backend/tests/component/usuarios/test_views.py`
+- `backend/tests/component/riscos/test_views.py`
 
 ### Integracao
 
-- `tests/integration/test_dashboard_fluxo_risco.py`
-- `tests/integration/test_mapa_fluxo_risco.py`
-- `tests/integration/test_exportacoes_fluxo.py`
-- `tests/integration/test_recuperacao_senha_fluxo.py`
+- `backend/tests/integration/test_dashboard_fluxo_risco.py`
+- `backend/tests/integration/test_mapa_fluxo_risco.py`
+- `backend/tests/integration/test_exportacoes_fluxo.py`
+- `backend/tests/integration/test_recuperacao_senha_fluxo.py`
 
 ## Fixtures compartilhadas
 
 Para reduzir repeticao e facilitar a manutencao, a suite agora possui fixtures compartilhadas em:
 
-- `tests/conftest.py`
+- `backend/tests/conftest.py`
 
 As fixtures principais hoje sao:
 
@@ -86,13 +86,13 @@ Os testes unitarios validam comportamentos isolados de classes, metodos e regras
 
 ### Arquivos classificados como unitarios
 
-- `tests/unit/usuarios/test_models.py`
-- `tests/unit/riscos/test_models.py`
-- `tests/unit/riscos/test_seed_data.py`
+- `backend/tests/unit/usuarios/test_models.py`
+- `backend/tests/unit/riscos/test_models.py`
+- `backend/tests/unit/riscos/test_seed_data.py`
 
 ### O que esta coberto como teste unitario
 
-#### `tests/unit/usuarios/test_models.py`
+#### `backend/tests/unit/usuarios/test_models.py`
 
 - criacao de `Setor`
 - geracao de `label_curto` e `label_completo`
@@ -101,7 +101,7 @@ Os testes unitarios validam comportamentos isolados de classes, metodos e regras
 - validacao de erro ao criar superusuario com flags inconsistentes
 - criacao valida de superusuario
 
-#### `tests/unit/usuarios/test_serializers.py`
+#### `backend/tests/unit/usuarios/test_serializers.py`
 
 - criacao de usuario por serializer com vinculo de unidade
 - atualizacao parcial de perfil
@@ -109,7 +109,7 @@ Os testes unitarios validam comportamentos isolados de classes, metodos e regras
 - validacao da confirmacao de senha
 - aplicacao correta de nova senha
 
-#### `tests/unit/usuarios/test_importacao_unidades.py`
+#### `backend/tests/unit/usuarios/test_importacao_unidades.py`
 
 - retorno do caminho padrao do csv oficial
 - falha quando o arquivo nao existe
@@ -117,7 +117,7 @@ Os testes unitarios validam comportamentos isolados de classes, metodos e regras
 - ignorar linhas incompletas
 - atualizacao de unidade oficial ja existente
 
-#### `tests/unit/riscos/test_models.py`
+#### `backend/tests/unit/riscos/test_models.py`
 
 - calculo automatico de `nivel_risco`
 - calculo automatico de `nivel_residual`
@@ -128,14 +128,14 @@ Os testes unitarios validam comportamentos isolados de classes, metodos e regras
 - soft delete: risco some do queryset padrao apos delete()
 - soft delete em cascata: PlanoAcao e Monitoramento desativados junto com o Risco
 
-#### `tests/unit/riscos/test_seed_data.py`
+#### `backend/tests/unit/riscos/test_seed_data.py`
 
 - presenca dos desafios PDI iniciais
 - presenca dos macroprocessos iniciais
 - presenca dos objetivos PDI iniciais
 - relacao esperada entre objetivo e desafio
 
-#### `tests/unit/riscos/test_serializers.py`
+#### `backend/tests/unit/riscos/test_serializers.py`
 
 - serializacao dos detalhes relacionados do risco
 - criacao de risco com payload valido
@@ -145,7 +145,7 @@ Os testes unitarios validam comportamentos isolados de classes, metodos e regras
 - `TestPlanoAcaoSerializerUUID`: criacao de PlanoAcao com UUID do risco no campo `risco`; rejeicao de UUID invalido
 - `TestMonitoramentoSerializerUUID`: criacao de Monitoramento com UUID do risco no campo `risco`; rejeicao de UUID invalido
 
-#### `tests/unit/riscos/test_exporters.py`
+#### `backend/tests/unit/riscos/test_exporters.py`
 
 - comportamento dos helpers internos de exportacao
 - exportacao da lista em Excel
@@ -158,14 +158,14 @@ Nesta documentacao, estamos tratando como **testes de componente** aqueles que v
 
 ### Arquivos classificados como testes de componente
 
-- `tests/component/usuarios/test_importar_unidades_ufsm.py`
-- `tests/component/usuarios/test_normalizar_setores_legados.py`
-- `tests/component/usuarios/test_views.py`
-- `tests/component/riscos/test_views.py`
+- `backend/tests/component/usuarios/test_importar_unidades_ufsm.py`
+- `backend/tests/component/usuarios/test_normalizar_setores_legados.py`
+- `backend/tests/component/usuarios/test_views.py`
+- `backend/tests/component/riscos/test_views.py`
 
 ### O que esta coberto como teste de componente
 
-#### `tests/component/usuarios/test_importar_unidades_ufsm.py`
+#### `backend/tests/component/usuarios/test_importar_unidades_ufsm.py`
 
 - execucao do comando `importar_unidades_ufsm`
 - importacao de unidades oficiais com os metadados da UFSM
@@ -173,13 +173,13 @@ Nesta documentacao, estamos tratando como **testes de componente** aqueles que v
 - idempotencia da importacao
 - desativacao opcional de setores legados
 
-#### `tests/component/usuarios/test_normalizar_setores_legados.py`
+#### `backend/tests/component/usuarios/test_normalizar_setores_legados.py`
 
 - localizacao da unidade oficial equivalente para um setor legado
 - remapeamento de vinculos antigos de usuario para unidade oficial
 - remapeamento de riscos antigos para unidades oficiais equivalentes
 
-#### `tests/component/usuarios/test_views.py`
+#### `backend/tests/component/usuarios/test_views.py`
 
 - login
 - registro de novo usuario (restrito a superusuario)
@@ -195,7 +195,7 @@ Nesta documentacao, estamos tratando como **testes de componente** aqueles que v
 - soft delete e reativacao de usuario pelo admin
 - bloqueio de desativacao de superusuario
 
-#### `tests/component/riscos/test_views.py`
+#### `backend/tests/component/riscos/test_views.py`
 
 - leitura de riscos por gestores de setores diferentes
 - bloqueio de edicao indevida
@@ -234,10 +234,10 @@ Os testes de integracao verificam a comunicacao entre mais de uma camada do sist
 
 Hoje a pasta de integracao ja possui arquivos reais:
 
-- `tests/integration/test_dashboard_fluxo_risco.py`
-- `tests/integration/test_mapa_fluxo_risco.py`
-- `tests/integration/test_exportacoes_fluxo.py`
-- `tests/integration/test_recuperacao_senha_fluxo.py`
+- `backend/tests/integration/test_dashboard_fluxo_risco.py`
+- `backend/tests/integration/test_mapa_fluxo_risco.py`
+- `backend/tests/integration/test_exportacoes_fluxo.py`
+- `backend/tests/integration/test_recuperacao_senha_fluxo.py`
 
 ### O que estes testes cobrem
 
@@ -250,33 +250,34 @@ Hoje a pasta de integracao ja possui arquivos reais:
 
 Mesmo com a nova pasta de integracao, parte dos testes de componente ainda cobre integracao de fato, especialmente:
 
-- `tests/component/usuarios/test_views.py`
-- `tests/component/usuarios/test_importar_unidades_ufsm.py`
-- `tests/component/usuarios/test_normalizar_setores_legados.py`
-- `tests/component/riscos/test_views.py`
+- `backend/tests/component/usuarios/test_views.py`
+- `backend/tests/component/usuarios/test_importar_unidades_ufsm.py`
+- `backend/tests/component/usuarios/test_normalizar_setores_legados.py`
+- `backend/tests/component/riscos/test_views.py`
 
 ## Como executar os testes
 
-Com o ambiente virtual ativo e as dependencias instaladas:
+Com o ambiente virtual ativo e as dependencias instaladas, a partir de `backend/`:
 
 ```bash
+cd backend
 python -m pytest
 ```
 
 Para cobertura:
 
 ```bash
-python -m pytest --cov=src --cov-report=term-missing
+python -m pytest --cov=. --cov-report=term-missing
 ```
 
-Como a suite agora esta centralizada em `tests/`, o `pytest` usa essa pasta como ponto principal de descoberta.
+Como a suite agora esta centralizada em `backend/tests/`, o `pytest` usa essa pasta como ponto principal de descoberta.
 
 ## Automacao no GitHub Actions
 
 Os testes tambem sao executados pela workflow:
 
 ```text
-.github/workflows/tests.yml
+.github/workflows/ci.yml
 ```
 
 Essa automacao:
@@ -292,4 +293,4 @@ Essa automacao:
 
 - a documentacao atual descreve a suite automatizada do backend
 - devemos ampliar a cobertura com testes de frontend
-- a estrutura fisica agora possui testes reais em `tests/integration/` e esta pronta para crescer por fluxo
+- a estrutura fisica agora possui testes reais em `backend/tests/integration/` e esta pronta para crescer por fluxo
