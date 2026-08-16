@@ -1,17 +1,36 @@
-![Preview do Sistema](images/preview.gif)
+![Preview do Sistema](images/image.png)
 
-# Gestão de Risco UFSM - Mirai Tech
+# Gestão de Risco UFSM
 
-Sistema web para gestão e monitoramento de riscos institucionais da UFSM, com backend em Django REST Framework, frontend em React e banco de dados PostgreSQL executado via Docker.
+[![CI](https://github.com/matheusgmello/gestao-riscos-ufsm/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/matheusgmello/gestao-riscos-ufsm/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12-blue)
+![Django](https://img.shields.io/badge/Django-5.2-092E20)
+![React](https://img.shields.io/badge/React-18-61DAFB)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+Sistema web para gestão e monitoramento de riscos institucionais, atualmente em uso pela **UFSM (Universidade Federal de Santa Maria)**. Permite que gestores de cada setor/unidade cadastrem riscos, avaliem probabilidade e impacto (inerente e residual), definam planos de ação de resposta e acompanhem sua execução ao longo do tempo, enquanto a administração central tem visão consolidada via dashboard, mapa de calor por unidade e exportação de relatórios.
+
+Stack: backend em Django REST Framework, frontend em React (Vite) e banco de dados PostgreSQL, com todo o ambiente orquestrado via Docker Compose.
+
+Documentação completa: [matheusgmello.github.io/gestao-riscos-ufsm](https://matheusgmello.github.io/gestao-riscos-ufsm/)
 
 ## Sumário
 
+* [Funcionalidades](#funcionalidades)
 * [Rodar via Docker Compose](#rodar-via-docker-compose)
-* [Pré-requisitos](#pré-requisitos)
-* [Instalação](#instalação)
-* [Instruções de uso](#instruções-de-uso)
-* [Contato](#contato)
-* [Bibliografia](#bibliografia)
+* [Fluxo esperado](#fluxo-esperado)
+* [Licença](#licença)
+
+## Funcionalidades
+
+- **Cadastro e gestão de riscos**: evento, causa, consequência, controles atuais e categoria (Operacional, Estratégico, Integridade, Imagem, Financeiro).
+- **Matriz de risco 5x5**: probabilidade x impacto calculados automaticamente, com nível inerente e nível residual (pós-mitigação).
+- **Planos de ação**: resposta ao risco, status de execução e histórico de alterações por plano.
+- **Monitoramento periódico** dos riscos cadastrados, vinculado ao plano de ação.
+- **Dashboard e analytics**: estatísticas agregadas e mapa de calor de risco por setor/unidade.
+- **Exportação**: relatório gerencial e planilhas em Excel, e ficha individual de risco em PDF.
+- **Controle de acesso por setor**: administrador, gestor e gestor administrativo, com autenticação via SIAPE.
 
 ## Rodar via Docker Compose
 
@@ -26,7 +45,9 @@ docker compose up --build
 - Frontend: `http://localhost:5173/`
 - Backend/API: `http://localhost:8000/`
 
-A cada `docker compose up`, o backend aplica as migrations e roda o `seed_apresentacao`, recriando os dados de demonstração do zero (veja credenciais em [Popular dados de apresentação](#8-popular-dados-de-apresentação-opcional)). Isso é proposital: qualquer alteração feita durante uma simulação é descartada no próximo `up`.
+A cada `docker compose up`, o backend aplica as migrations e roda o `seed_apresentacao`, recriando os dados de demonstração do zero (credenciais em [INSTRUCOES.md](INSTRUCOES.md#5-preparar-o-django)). Isso é proposital: qualquer alteração feita durante uma simulação é descartada no próximo `up`.
+
+> **Atenção:** os dados e senhas gerados pelo `seed_apresentacao` são exclusivos para demonstração/desenvolvimento. Não usar em ambiente de produção.
 
 Para encerrar:
 
@@ -34,194 +55,7 @@ Para encerrar:
 docker compose down
 ```
 
-## Pré-requisitos
-
-Para executar o projeto localmente, é necessário ter:
-
-- Python 3.11 ou 3.12;
-- Node.js 18 ou superior;
-- Docker com suporte a Compose;
-- Git;
-- acesso à internet para instalar dependências.
-
-O projeto pode ser executado tanto em **Windows 11** quanto em **Ubuntu/Linux**, com backend rodando localmente e PostgreSQL isolado em container.
-
-| Configuração        | Valor                                     |
-|---------------------|-------------------------------------------|
-| Sistema operacional | Windows 11 ou Ubuntu 22.04+               |
-| Processador         | Intel Core i5 / Ryzen 5 ou equivalente    |
-| Memória RAM         | 8 GB ou mais                              |
-| Python              | 3.11 ou 3.12                              |
-| Node.js             | 18+ recomendado                           |
-| Docker              | Docker Desktop ou Docker Engine + Compose |
-
-## Instalação
-
-### 1. Clonar o repositório
-
-```bash
-git clone git@github.com:matheusgmello/gestao-riscos-ufsm.git
-cd gestao-riscos-ufsm
-```
-
-### 2. Criar o ambiente virtual
-
-```bash
-python -m venv .venv
-```
-
-### 3. Ativar o ambiente virtual
-
-No **Windows 11**:
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
-
-No **Ubuntu/Linux**:
-
-```bash
-source .venv/bin/activate
-```
-
-### 4. Instalar dependências do backend
-
-```bash
-pip install -r requirements.txt
-pip install "psycopg[binary]"
-```
-
-### 5. Criar o arquivo de ambiente
-
-No **Windows 11**:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-No **Ubuntu/Linux**:
-
-```bash
-cp .env.example .env
-```
-
-Use os valores abaixo no `.env` para execução local:
-
-```env
-DATABASE_NAME=gestao_risco_ufsm
-DATABASE_USER=postgres
-DATABASE_PASSWORD=postgres
-DATABASE_HOST=localhost
-DATABASE_PORT=5433
-DEBUG=True
-```
-
-### 6. Subir o banco de dados
-
-Use preferencialmente:
-
-```bash
-docker compose up -d
-```
-### 7. Aplicar migrations
-
-```bash
-python manage.py makemigrations
-python manage.py migrate
-```
-
-### 8. Popular dados de apresentação (opcional)
-
-```bash
-python manage.py seed_apresentacao
-```
-
-Limpa o banco e cria 1 administrador, 18 gestores (2 por setor, sendo 1 `gestor_adm` e 1 `gestor`) e 9 planos de risco cobrindo todas as categorias e níveis de risco.
-
-Senha padrão para todos os usuários (administrador e gestores):
-
-```text
-12345678
-```
-
-Acesso do administrador:
-
-```text
-SIAPE: 9108567
-```
-
-### 9. Instalar dependências do frontend
-
-```bash
-cd src/frontend
-npm install
-cd ../..
-```
-
-## Instruções de uso
-
-Depois da instalação, utilize três terminais.
-
-### Terminal 1 - backend
-
-No **Windows 11**:
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-python manage.py runserver
-```
-
-No **Ubuntu/Linux**:
-
-```bash
-source .venv/bin/activate
-python manage.py runserver
-```
-
-### Terminal 2 - frontend
-
-```bash
-cd src/frontend
-npm run dev
-```
-
-### Terminal 3 - testes
-
-No **Windows 11**:
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-python -m pytest
-```
-
-No **Ubuntu/Linux**:
-
-```bash
-source .venv/bin/activate
-python -m pytest
-```
-
-### Validação de qualidade
-
-Lint do backend:
-
-```bash
-python -m ruff check .
-```
-
-Lint do frontend:
-
-```bash
-cd src/frontend
-npm run lint
-```
-
-Build do frontend:
-
-```bash
-cd src/frontend
-npm run build
-```
+Para rodar sem Docker (backend e frontend locais, com reload), veja [INSTRUCOES.md](INSTRUCOES.md).
 
 ## Fluxo esperado
 
@@ -231,20 +65,6 @@ npm run build
 4. O cadastro de usuários consumirá as unidades/departamentos disponíveis pelo endpoint público `/api/usuarios/setores/`.
 5. As principais rotas de autenticação e gestão de riscos ficarão expostas sob `/api/usuarios/` e `/api/riscos/`.
 
-## Contato
+## Licença
 
-O repositório foi originalmente desenvolvido por <br>
-- [Enzo Miguel]()
-- [Isaac Silva]()
-- [Matheus Gabriel]()
-- [Joloano]()
-- [Pablo]()
-
-## Bibliografia
-
-* [Documentação Django](https://docs.djangoproject.com/)
-* [Documentação Django REST Framework](https://www.django-rest-framework.org/)
-* [Documentação React](https://react.dev/)
-* [Documentação Vite](https://vite.dev/)
-* [Documentação PostgreSQL](https://www.postgresql.org/docs/)
-* [Documentação Docker Compose](https://docs.docker.com/compose/)
+Distribuído sob a licença MIT. Veja [LICENSE](LICENSE) para o texto completo.
