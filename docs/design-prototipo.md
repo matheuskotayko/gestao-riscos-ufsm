@@ -8,7 +8,7 @@ Esta página reúne as principais referências visuais do sistema, com foco nos 
 
 O protótipo navegável pode ser consultado no Figma:
 
-[Acessar protótipo no Figma](https://www.figma.com/site/TIMQ4NQpSF1VtQiYcKstQQ/Sistema-de-Gest%C3%A3o-de-Risco-Mirai-Tech?node-id=0-1&p=f&t=HC4BWr7ui4wVnasO-0)
+[Acessar protótipo no Figma](https://www.figma.com/site/TIMQ4NQpSF1VtQiYcKstQQ/Sistema-de-Gest%C3%A3o-de-Risco?node-id=0-1&p=f&t=HC4BWr7ui4wVnasO-0)
 
 ## Organização das telas
 

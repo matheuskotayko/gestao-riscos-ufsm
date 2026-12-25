@@ -207,7 +207,6 @@ const Sidebar = () => {
           </div> */}
           <div className="logo-text">
             <h2>Gestão de Riscos</h2>
-            <p>MIRAI TECH</p>
           </div>
         </div>
 
