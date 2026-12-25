@@ -20,6 +20,7 @@ Documentação completa: [matheusgmello.github.io/gestao-riscos-ufsm](https://ma
 * [Funcionalidades](#funcionalidades)
 * [Rodar via Docker Compose](#rodar-via-docker-compose)
 * [Fluxo esperado](#fluxo-esperado)
+* [Participantes](#participantes)
 * [Licença](#licença)
 
 ## Funcionalidades
@@ -64,6 +65,13 @@ Para rodar sem Docker (backend e frontend locais, com reload), veja [INSTRUCOES.
 3. O banco PostgreSQL subirá pelo Docker em `localhost:5433`.
 4. O cadastro de usuários consumirá as unidades/departamentos disponíveis pelo endpoint público `/api/usuarios/setores/`.
 5. As principais rotas de autenticação e gestão de riscos ficarão expostas sob `/api/usuarios/` e `/api/riscos/`.
+
+## Participantes
+
+- Enzo Miguel
+- Isaac Silva
+- Joloano
+- Matheus Mello ([@matheuskotayko](https://github.com/matheuskotayko))
 
 ## Licença
 
