@@ -66,7 +66,11 @@ Importe-a diretamente no Postman para testar a API com exemplos prontos de corpo
 
 - `GET /api/usuarios/setores/`
   - lista as unidades/departamentos disponiveis;
-  - endpoint publico, nao exige autenticacao.
+  - endpoint publico e somente leitura, nao exige autenticacao.
+
+- `PATCH /api/usuarios/setores/{id}/`
+  - edita os dados de uma unidade;
+  - **requer superusuario**.
 
 - `GET /api/usuarios/setores/admin/`
   - listagem administrativa completa com busca, filtros e paginacao;
@@ -87,12 +91,12 @@ Importe-a diretamente no Postman para testar a API com exemplos prontos de corpo
 
 - `POST /api/usuarios/setores/{id}/adicionar_membro/`
   - adiciona um usuario ao setor pelo `siape`;
-  - **requer cargo `gestor_adm` ou superusuario**;
+  - **requer `gestor_adm` da propria unidade ou superusuario**;
   - ao adicionar, limpa o campo `sem_equipe_desde` do usuario adicionado.
 
 - `POST /api/usuarios/setores/{id}/remover_membro/`
   - remove um usuario do setor;
-  - **requer cargo `gestor_adm` ou superusuario**;
+  - **requer `gestor_adm` da propria unidade ou superusuario**;
   - se o usuario ficar sem nenhum setor, registra `sem_equipe_desde` com a data/hora atual; apos 7 dias sem setor, o acesso e bloqueado automaticamente.
 
 ---
@@ -116,6 +120,8 @@ Importe-a diretamente no Postman para testar a API com exemplos prontos de corpo
 ## Rotas de riscos
 
 ### Estrutura estrategica (PDI)
+
+Rotas somente leitura.
 
 - `GET /api/riscos/desafios/`
   - lista os desafios do PDI.
@@ -248,7 +254,7 @@ Importe-a diretamente no Postman para testar a API com exemplos prontos de corpo
 
 - a listagem de unidades (`/api/usuarios/setores/`) e publica e nao exige autenticacao;
 - o cadastro de novos usuarios (`/api/usuarios/registro/`) exige superusuario — nao ha auto-cadastro publico;
-- adicionar e remover membros de equipe exige `cargo = gestor_adm` ou superusuario;
+- adicionar e remover membros de equipe exige `gestor_adm` da propria unidade ou superusuario;
 - operacoes `DELETE` nos recursos de riscos sao **soft delete**: os dados permanecem no banco marcados como `ativo=False`;
 - campos `nivel_risco` e `nivel_residual` sao calculados automaticamente pelo backend no `save()` do model;
 - identificadores publicos (URLs, respostas da API) usam sempre `uuid` — IDs internos sequenciais nunca sao expostos ao cliente;

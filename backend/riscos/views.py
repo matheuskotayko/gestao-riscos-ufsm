@@ -4,6 +4,7 @@ from datetime import date
 from django.db.models import Q
 from rest_framework import permissions, status, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 
 from .exporters import (
@@ -52,6 +53,16 @@ class PertenceAoSetorDoRisco(permissions.BasePermission):
             return False
 
         return request.user.setores.filter(id=setor_do_risco.id).exists()
+
+
+def _exigir_vinculo(usuario, setor):
+    """
+    Barra gravações que apontem para um setor alheio. Complementa PertenceAoSetorDoRisco,
+    que só avalia objetos já existentes, e não o destino enviado em POST/PUT/PATCH.
+    """
+    if not usuario.setores.filter(id=setor.id).exists():
+        raise PermissionDenied({'erro': 'Você não está vinculado ao setor deste risco.'})
+
 
 class RiscoViewSet(viewsets.ModelViewSet):
     queryset = Risco.objects.all()
@@ -340,6 +351,9 @@ class RiscoViewSet(viewsets.ModelViewSet):
         return super().create(request, *args, **kwargs)
 
     def perform_update(self, serializer):
+        _exigir_vinculo(
+            self.request.user, serializer.validated_data.get('setor', serializer.instance.setor)
+        )
         super().perform_update(serializer)
         risco = serializer.instance
         HistoricoPlano.objects.create(
@@ -397,19 +411,19 @@ class RiscoViewSet(viewsets.ModelViewSet):
         serializer = HistoricoPlanoSerializer(entradas, many=True)
         return Response(serializer.data)
 
-class DesafioPDIViewSet(viewsets.ModelViewSet):
+class DesafioPDIViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = DesafioPDI.objects.all()
     serializer_class = DesafioPDISerializer
     permission_classes = [permissions.IsAuthenticated]
     pagination_class = None
 
-class MacroprocessoViewSet(viewsets.ModelViewSet):
+class MacroprocessoViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Macroprocesso.objects.all()
     serializer_class = MacroprocessoSerializer
     permission_classes = [permissions.IsAuthenticated]
     pagination_class = None
 
-class ObjetivoPDIViewSet(viewsets.ModelViewSet):
+class ObjetivoPDIViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = ObjetivoPDI.objects.all()
     serializer_class = ObjetivoPDISerializer
     permission_classes = [permissions.IsAuthenticated]
@@ -434,6 +448,10 @@ class PlanoAcaoViewSet(viewsets.ModelViewSet):
         return queryset.order_by("id")
 
     def perform_update(self, serializer):
+        _exigir_vinculo(
+            self.request.user,
+            serializer.validated_data.get('risco', serializer.instance.risco).setor,
+        )
         if serializer.validated_data.get('status') == 'Concluída':
             serializer.validated_data['progresso'] = 100
         super().perform_update(serializer)
@@ -445,6 +463,7 @@ class PlanoAcaoViewSet(viewsets.ModelViewSet):
         )
 
     def perform_create(self, serializer):
+        _exigir_vinculo(self.request.user, serializer.validated_data['risco'].setor)
         super().perform_create(serializer)
         plano = serializer.instance
         HistoricoPlano.objects.create(
@@ -466,7 +485,15 @@ class MonitoramentoViewSet(viewsets.ModelViewSet):
             queryset = queryset.filter(risco__uuid=risco_uuid)
         return queryset.order_by("-data_verificacao")
 
+    def perform_update(self, serializer):
+        _exigir_vinculo(
+            self.request.user,
+            serializer.validated_data.get('risco', serializer.instance.risco).setor,
+        )
+        super().perform_update(serializer)
+
     def perform_create(self, serializer):
+        _exigir_vinculo(self.request.user, serializer.validated_data['risco'].setor)
         super().perform_create(serializer)
         monitoramento = serializer.instance
         HistoricoPlano.objects.create(

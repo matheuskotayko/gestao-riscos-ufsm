@@ -29,6 +29,12 @@ def _usuario_eh_superusuario(usuario):
     return bool(getattr(usuario, "is_superuser", False))
 
 
+def _pode_gerenciar_equipe(usuario, setor):
+    return _usuario_eh_superusuario(usuario) or (
+        usuario.cargo == 'gestor_adm' and usuario.setores.filter(id=setor.id).exists()
+    )
+
+
 def _query_int(request, nome, padrao):
     try:
         return int(request.query_params.get(nome, padrao))
@@ -181,14 +187,14 @@ class RedefinirSenhaView(APIView):
             return Response({'erro': 'Dados inválidos ou sessão expirada.'}, status=status.HTTP_400_BAD_REQUEST)
 
 
-class UnidadeOrganizacionalViewSet(viewsets.ModelViewSet):
+class UnidadeOrganizacionalViewSet(viewsets.ReadOnlyModelViewSet):
     """
-    CRUD completo de Setores da UFSM.
+    Leitura pública dos Setores da UFSM; edição restrita a superusuários.
     Inclui gestão de equipe (membros).
     """
     queryset = UnidadeOrganizacional.objects.filter(ativo=True).order_by("sigla_centro", "nome")
     serializer_class = UnidadeOrganizacionalSerializer
-    permission_classes = [AllowAny] # Aberto para cadastro
+    permission_classes = [AllowAny]  # Somente leitura; partial_update exige superusuário
     pagination_class = None
 
     def partial_update(self, request, *args, **kwargs):
@@ -287,13 +293,13 @@ class UnidadeOrganizacionalViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=['post'], permission_classes=[IsAuthenticated])
     def remover_membro(self, request, pk=None):
-        """Remove o vínculo de um gestor com esta unidade. Requer cargo gestor_adm ou superusuário."""
-        if not (_usuario_eh_superusuario(request.user) or getattr(request.user, 'cargo', '') == 'gestor_adm'):
+        """Remove o vínculo de um gestor com esta unidade. Requer gestor_adm da própria unidade ou superusuário."""
+        setor = self.get_object()
+        if not _pode_gerenciar_equipe(request.user, setor):
             return Response(
-                {'erro': 'Apenas Gestores Administradores podem remover membros da equipe.'},
+                {'erro': 'Apenas Gestores Administradores desta unidade podem remover membros da equipe.'},
                 status=status.HTTP_403_FORBIDDEN,
             )
-        setor = self.get_object()
         usuario_id = request.data.get('usuario_id')
 
         try:
@@ -310,13 +316,13 @@ class UnidadeOrganizacionalViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=['post'], permission_classes=[IsAuthenticated])
     def adicionar_membro(self, request, pk=None):
-        """Adiciona um usuário (existente pelo SIAPE) a esta unidade. Requer cargo gestor_adm ou superusuário."""
-        if not (_usuario_eh_superusuario(request.user) or getattr(request.user, 'cargo', '') == 'gestor_adm'):
+        """Adiciona um usuário (existente pelo SIAPE) a esta unidade. Requer gestor_adm da própria unidade ou superusuário."""
+        setor = self.get_object()
+        if not _pode_gerenciar_equipe(request.user, setor):
             return Response(
-                {'erro': 'Apenas Gestores Administradores podem adicionar membros à equipe.'},
+                {'erro': 'Apenas Gestores Administradores desta unidade podem adicionar membros à equipe.'},
                 status=status.HTTP_403_FORBIDDEN,
             )
-        setor = self.get_object()
         siape = request.data.get('siape')
 
         if not siape:

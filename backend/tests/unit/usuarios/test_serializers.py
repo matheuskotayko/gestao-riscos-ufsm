@@ -30,10 +30,10 @@ class TestRegistroUsuarioSerializer:
 
 @pytest.mark.django_db
 class TestAtualizarPerfilSerializer:
-    def test_atualiza_email_e_setores_sem_mudar_senha(self, usuario_gestor, setor_secundario):
+    def test_atualiza_email_e_setores_sem_mudar_senha(self, usuario_superuser, setor_secundario):
         # este cenario cobre uma atualizacao parcial sem troca de senha
         serializer = AtualizarPerfilSerializer(
-            instance=usuario_gestor,
+            instance=usuario_superuser,
             data={
                 "email": "novo.email@ufsm.br",
                 "id_setores": [setor_secundario.id],
@@ -47,7 +47,7 @@ class TestAtualizarPerfilSerializer:
 
         assert usuario.email == "novo.email@ufsm.br"
         assert list(usuario.setores.values_list("id", flat=True)) == [setor_secundario.id]
-        assert usuario.check_password("senha_original") is True
+        assert usuario.check_password("senha_admin") is True
 
     def test_rejeita_mudanca_de_senha_sem_senha_atual(self, usuario_gestor):
         # a troca de senha deve exigir a senha atual

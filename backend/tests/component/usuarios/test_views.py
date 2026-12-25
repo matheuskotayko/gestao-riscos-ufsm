@@ -262,9 +262,9 @@ class TestUsuarioViews:
         assert response.data["mensagem"] == "Membro removido da equipe com sucesso."
         assert setor not in gestor_adm.setores.all()
 
-    def test_remover_membro_nao_pertencente(self, api_client, gestor_adm):
+    def test_remover_membro_nao_pertencente(self, api_client, gestor_adm, admin_usuario):
         setor_vazio = Setor.objects.create(nome="Vazio", sigla="VV")
-        api_client.force_authenticate(user=gestor_adm)
+        api_client.force_authenticate(user=admin_usuario)
         url = f"/api/usuarios/setores/{setor_vazio.id}/remover_membro/"
         payload = {"usuario_id": gestor_adm.id}
         response = api_client.post(url, payload, format='json')

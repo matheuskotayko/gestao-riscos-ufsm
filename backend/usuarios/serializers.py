@@ -115,6 +115,12 @@ class AtualizarPerfilSerializer(serializers.ModelSerializer):
         model = Usuario
         fields = ['email', 'id_setores', 'senha_atual', 'nova_senha', 'confirmacao_senha']
 
+    def validate_id_setores(self, setores):
+        # O vínculo com o setor define o que o gestor pode editar; ele não escolhe o próprio
+        if not self.instance.is_superuser:
+            raise serializers.ValidationError("Apenas administradores podem alterar as unidades.")
+        return setores
+
     def validate(self, data):
         nova_senha = data.get('nova_senha')
         confirmacao = data.get('confirmacao_senha')
