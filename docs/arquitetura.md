@@ -205,9 +205,8 @@ O método `is_active` do model `Usuario` implementa bloqueio automático por aus
 Algumas rotas são públicas:
 
 - login;
-- cadastro;
 - recuperação de senha;
-- listagem simples de setores para cadastro.
+- listagem simples de setores (somente leitura).
 
 Rotas internas, como membros de equipe, planos e dashboard, exigem token.
 
@@ -315,7 +314,7 @@ Também existe comando de apoio para ambiente local:
 python manage.py seed_apresentacao
 ```
 
-Limpa o banco e popula dados realistas (1 admin, 9 gestores, 6 planos de risco) prontos para demonstração.
+Limpa o banco e popula dados realistas (1 admin, 18 gestores, 9 planos de risco) prontos para demonstração.
 
 ## Testes automatizados
 

@@ -7,15 +7,15 @@ Esta página descreve a instalação do projeto em **Windows 11** e em sistemas 
 Antes de executar o projeto, tenha instalado:
 
 - Python 3.11 ou 3.12;
-- Node.js 18 ou superior;
+- Node.js 20.19+, 22.13+ ou 24+;
 - Docker com suporte a Compose;
 - Git.
 
 ## 1. Clonar o repositório
 
 ```bash
-git clone <url-do-repositorio>
-cd gestao-risco-ufsm-main
+git clone https://github.com/matheuskotayko/gestao-riscos-ufsm.git
+cd gestao-riscos-ufsm
 ```
 
 ## 2. Criar o ambiente virtual
@@ -78,14 +78,13 @@ DEBUG=True
 Suba o PostgreSQL com Docker Compose:
 
 ```bash
-docker compose up -d
+docker compose up -d db
 ```
 
-Depois, gere e aplique as migrations (a partir de `backend/`):
+Depois, aplique as migrations (a partir de `backend/`):
 
 ```bash
 cd backend
-python manage.py makemigrations
 python manage.py migrate
 ```
 
@@ -97,19 +96,18 @@ Para limpar o banco e inserir dados realistas prontos para demonstração:
 python manage.py seed_apresentacao
 ```
 
-Isso cria 1 administrador, 9 gestores e 6 planos de risco cobrindo todas as categorias e níveis de risco.
+Isso cria 1 administrador, 18 gestores (2 por setor) e 9 planos de risco cobrindo todas as categorias e níveis de risco.
 
 Acesso do administrador:
 
 ```text
 SIAPE: 9108567
-Senha: 12345678
 ```
 
-Senha padrão dos gestores:
+Senha padrão para todos os usuários (administrador e gestores):
 
 ```text
-Sigr@2025
+12345678
 ```
 
 ## 8. Frontend
@@ -145,9 +143,19 @@ Execute os testes automatizados (a partir de `backend/`):
 ```bash
 cd backend
 python -m pytest
+python -m ruff check .
 ```
 
-Valide a documentação:
+Valide o frontend (a partir de `frontend/`):
+
+```bash
+cd frontend
+npm run lint
+npm run test:run
+npm run build
+```
+
+Valide a documentação (a partir da raiz):
 
 ```bash
 python -m mkdocs build

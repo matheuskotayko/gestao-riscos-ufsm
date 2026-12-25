@@ -2,7 +2,7 @@
 
 # Gestão de Risco UFSM
 
-[![CI](https://github.com/matheusgmello/gestao-riscos-ufsm/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/matheusgmello/gestao-riscos-ufsm/actions/workflows/ci.yml)
+[![CI](https://github.com/matheuskotayko/gestao-riscos-ufsm/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/matheuskotayko/gestao-riscos-ufsm/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12-blue)
 ![Django](https://img.shields.io/badge/Django-5.2-092E20)
 ![React](https://img.shields.io/badge/React-18-61DAFB)
@@ -13,7 +13,7 @@ Sistema web para gestão e monitoramento de riscos institucionais, atualmente em
 
 Stack: backend em Django REST Framework, frontend em React (Vite) e banco de dados PostgreSQL, com todo o ambiente orquestrado via Docker Compose.
 
-Documentação completa: [matheusgmello.github.io/gestao-riscos-ufsm](https://matheusgmello.github.io/gestao-riscos-ufsm/)
+Documentação completa: [matheuskotayko.github.io/gestao-riscos-ufsm](https://matheuskotayko.github.io/gestao-riscos-ufsm/)
 
 ## Sumário
 
@@ -38,7 +38,7 @@ Documentação completa: [matheusgmello.github.io/gestao-riscos-ufsm](https://ma
 Forma mais rápida de subir o sistema completo (banco, backend e frontend), útil para demonstrações. Requer apenas Docker com suporte a Compose.
 
 ```bash
-git clone git@github.com:matheusgmello/gestao-riscos-ufsm.git
+git clone https://github.com/matheuskotayko/gestao-riscos-ufsm.git
 cd gestao-riscos-ufsm
 docker compose up --build
 ```
@@ -46,7 +46,7 @@ docker compose up --build
 - Frontend: `http://localhost:5173/`
 - Backend/API: `http://localhost:8000/`
 
-A cada `docker compose up`, o backend aplica as migrations e roda o `seed_apresentacao`, recriando os dados de demonstração do zero (credenciais em [INSTRUCOES.md](INSTRUCOES.md#5-preparar-o-django)). Isso é proposital: qualquer alteração feita durante uma simulação é descartada no próximo `up`.
+A cada `docker compose up`, o backend aplica as migrations e roda o `seed_apresentacao`, recriando os dados de demonstração do zero (credenciais em [docs/instalacao.md](docs/instalacao.md#7-popular-dados-de-apresentação-opcional)). Isso é proposital: qualquer alteração feita durante uma simulação é descartada no próximo `up`.
 
 > **Atenção:** os dados e senhas gerados pelo `seed_apresentacao` são exclusivos para demonstração/desenvolvimento. Não usar em ambiente de produção.
 
@@ -56,7 +56,7 @@ Para encerrar:
 docker compose down
 ```
 
-Para rodar sem Docker (backend e frontend locais, com reload), veja [INSTRUCOES.md](INSTRUCOES.md).
+Para rodar sem Docker (backend e frontend locais, com reload), veja [docs/instalacao.md](docs/instalacao.md).
 
 ## Fluxo esperado
 

@@ -2,7 +2,7 @@
 
 ## Visao geral
 
-O projeto possui uma base de testes automatizados focada principalmente no backend. Para deixar a organizacao mais clara, a suite agora esta separada por **tipo de teste**:
+O projeto possui uma base de testes automatizados no backend (Pytest) e no frontend (Vitest). As secoes abaixo detalham a suite do backend. Para deixar a organizacao mais clara, a suite agora esta separada por **tipo de teste**:
 
 - **testes unitarios**
 - **testes de componente**
@@ -51,12 +51,14 @@ Arquivos atualmente presentes:
 - `backend/tests/component/usuarios/test_normalizar_setores_legados.py`
 - `backend/tests/component/usuarios/test_views.py`
 - `backend/tests/component/riscos/test_views.py`
+- `backend/tests/component/test_permissoes_escrita.py`
 
 ### Integracao
 
 - `backend/tests/integration/test_dashboard_fluxo_risco.py`
 - `backend/tests/integration/test_mapa_fluxo_risco.py`
 - `backend/tests/integration/test_exportacoes_fluxo.py`
+- `backend/tests/integration/test_gerencial_fluxo.py`
 - `backend/tests/integration/test_recuperacao_senha_fluxo.py`
 
 ## Fixtures compartilhadas
@@ -237,6 +239,7 @@ Hoje a pasta de integracao ja possui arquivos reais:
 - `backend/tests/integration/test_dashboard_fluxo_risco.py`
 - `backend/tests/integration/test_mapa_fluxo_risco.py`
 - `backend/tests/integration/test_exportacoes_fluxo.py`
+- `backend/tests/integration/test_gerencial_fluxo.py`
 - `backend/tests/integration/test_recuperacao_senha_fluxo.py`
 
 ### O que estes testes cobrem
@@ -272,6 +275,12 @@ python -m pytest --cov=. --cov-report=term-missing
 
 Como a suite agora esta centralizada em `backend/tests/`, o `pytest` usa essa pasta como ponto principal de descoberta.
 
+Para os testes do frontend, a partir de `frontend/`:
+
+```bash
+npm run test:run
+```
+
 ## Automacao no GitHub Actions
 
 Os testes tambem sao executados pela workflow:
@@ -288,9 +297,9 @@ Essa automacao:
 - instala dependencias
 - aplica migrations
 - executa `pytest`
+- executa lint, testes e build do frontend
 
 ## Observacoes finais
 
-- a documentacao atual descreve a suite automatizada do backend
-- devemos ampliar a cobertura com testes de frontend
+- os testes de frontend ficam em `frontend/src/`, ao lado dos arquivos testados (`*.test.js` e `*.test.jsx`)
 - a estrutura fisica agora possui testes reais em `backend/tests/integration/` e esta pronta para crescer por fluxo

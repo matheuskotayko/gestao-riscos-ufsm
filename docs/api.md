@@ -9,14 +9,6 @@ O backend expoe uma API REST organizada em dois grandes grupos:
 
 O projeto utiliza **Token Authentication** com Django REST Framework. Rotas publicas sao apenas login, recuperacao de senha e listagem simples de unidades. Todas as demais exigem token valido no header `Authorization: Token <token>`.
 
-Uma coleção Postman com todos os endpoints esta disponivel na raiz do repositorio:
-
-```text
-Gestao_Risco_UFSM.postman_collection.json
-```
-
-Importe-a diretamente no Postman para testar a API com exemplos prontos de corpo e headers.
-
 ---
 
 ## Rotas de usuarios
