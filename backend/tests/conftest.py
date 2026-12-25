@@ -1,4 +1,5 @@
 import pytest
+from django.core.cache import cache
 from rest_framework.test import APIClient
 
 from riscos.models import (
@@ -10,6 +11,12 @@ from riscos.models import (
     Risco,
 )
 from usuarios.models import Setor, Usuario
+
+
+@pytest.fixture(autouse=True)
+def limpar_limites_de_requisicao():
+    # os limites de tentativa ficam no cache e nao podem vazar de um teste para outro
+    cache.clear()
 
 
 @pytest.fixture

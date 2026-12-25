@@ -100,13 +100,16 @@ Importe-a diretamente no Postman para testar a API com exemplos prontos de corpo
 ### Recuperacao de senha
 
 - `POST /api/usuarios/recuperar-senha/enviar/`
-  - envia o codigo de recuperacao para o e-mail informado.
+  - envia o codigo de recuperacao para o e-mail informado;
+  - a resposta e a mesma para e-mails nao cadastrados;
+  - limite de 10 envios por hora por e-mail.
 
 - `POST /api/usuarios/recuperar-senha/validar/`
   - valida o codigo recebido (expira em 1 minuto).
 
 - `POST /api/usuarios/recuperar-senha/redefinir/`
-  - redefine a senha com o codigo validado.
+  - redefine a senha com o codigo validado;
+  - `validar/` e `redefinir/` compartilham o limite de 20 tentativas por hora por e-mail.
 
 ---
 

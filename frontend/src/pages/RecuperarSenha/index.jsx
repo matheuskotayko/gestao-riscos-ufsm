@@ -39,8 +39,8 @@ const RecuperarSenha = () => {
       setTimer(60);
       showFeedback({
         type: 'success',
-        title: 'Codigo enviado',
-        message: 'Verifique seu e-mail institucional e siga para a validacao do codigo.',
+        title: 'Verifique seu e-mail',
+        message: 'Se o e-mail estiver cadastrado, voce recebera um codigo de validacao.',
       });
     } catch (error) {
       showFeedback({
@@ -151,8 +151,8 @@ const RecuperarSenha = () => {
       setCodigo(['', '', '', '', '', '']);
       showFeedback({
         type: 'success',
-        title: 'Novo codigo enviado',
-        message: 'Um novo codigo foi encaminhado para o seu e-mail institucional.',
+        title: 'Verifique seu e-mail',
+        message: 'Se o e-mail estiver cadastrado, voce recebera um novo codigo.',
       });
     } catch (error) {
       showFeedback({

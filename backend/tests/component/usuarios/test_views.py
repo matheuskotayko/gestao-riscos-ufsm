@@ -110,13 +110,26 @@ class TestUsuarioViews:
         payload = {"email": usuario.email}
         response = api_client.post(url, payload, format='json')
         assert response.status_code == status.HTTP_200_OK
-        assert response.data["mensagem"] == "Código enviado com sucesso!"
+        assert response.data["mensagem"] == "Se o e-mail estiver cadastrado, você receberá um código."
 
-    def test_enviar_codigo_email_inexistente(self, api_client):
+    def test_enviar_codigo_email_inexistente_nao_revela_cadastro(self, api_client, usuario):
         url = "/api/usuarios/recuperar-senha/enviar/"
         payload = {"email": "fantasma@ufsm.br"}
         response = api_client.post(url, payload, format='json')
-        assert response.status_code == status.HTTP_404_NOT_FOUND
+        existente = api_client.post(url, {"email": usuario.email}, format='json')
+        assert response.status_code == existente.status_code == status.HTTP_200_OK
+        assert response.data == existente.data
+
+    def test_tentativas_de_codigo_sao_limitadas_entre_validar_e_redefinir(self, api_client, usuario):
+        base = "/api/usuarios/recuperar-senha"
+        payload = {"email": usuario.email, "codigo": "000000"}
+        for _ in range(20):
+            response = api_client.post(f"{base}/validar/", payload, format='json')
+            assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+        for rota in ("validar", "redefinir"):
+            response = api_client.post(f"{base}/{rota}/", payload, format='json')
+            assert response.status_code == status.HTTP_429_TOO_MANY_REQUESTS
 
     def test_validar_codigo_sucesso(self, api_client, usuario):
         from usuarios.models import CodigoRecuperacao

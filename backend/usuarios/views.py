@@ -1,4 +1,4 @@
-import random
+import secrets
 from datetime import timedelta
 
 from django.conf import settings as django_settings
@@ -12,6 +12,7 @@ from rest_framework.decorators import action
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import SimpleRateThrottle
 from rest_framework.views import APIView
 
 from .models import CodigoRecuperacao, UnidadeOrganizacional, Usuario
@@ -34,24 +35,50 @@ def _query_int(request, nome, padrao):
     except (TypeError, ValueError):
         return padrao
 
+
+class _LimitePorEmail(SimpleRateThrottle):
+    """
+    Limita tentativas pelo e-mail alvo, e não pelo IP, que é fácil de trocar.
+    """
+    # ponytail: usa o cache padrão do Django (memória, por processo);
+    # com vários workers, configurar um cache compartilhado (ex.: Redis).
+    def get_cache_key(self, request, view):
+        email = request.data.get('email')
+        if not email:
+            return None
+        return self.cache_format % {'scope': self.scope, 'ident': str(email).lower()}
+
+
+class LimiteEnvioCodigo(_LimitePorEmail):
+    scope = 'recuperacao_envio'
+    rate = '10/hour'
+
+
+class LimiteTentativaCodigo(_LimitePorEmail):
+    """Compartilhado entre validar e redefinir: ambos permitem testar códigos."""
+    scope = 'recuperacao_tentativa'
+    rate = '20/hour'
+
+
 class EnviarCodigoRecuperacaoView(APIView):
     """
     Gera e "envia" um código de 6 dígitos para o e-mail informado.
-    Valida se o e-mail pertence a um usuário cadastrado.
+    A resposta é a mesma para e-mails não cadastrados, para não revelar quais existem.
     """
     permission_classes = [AllowAny]
+    throttle_classes = [LimiteEnvioCodigo]
 
     def post(self, request):
         email = request.data.get('email')
         if not email:
             return Response({'erro': 'O e-mail é obrigatório.'}, status=status.HTTP_400_BAD_REQUEST)
 
-        # Valida se o usuário existe
+        resposta = Response({'mensagem': 'Se o e-mail estiver cadastrado, você receberá um código.'})
         if not Usuario.objects.filter(email=email).exists():
-            return Response({'erro': 'E-mail não encontrado no sistema.'}, status=status.HTTP_404_NOT_FOUND)
+            return resposta
 
         # Gera código de 6 dígitos
-        codigo = ''.join([str(random.randint(0, 9)) for _ in range(6)])
+        codigo = f'{secrets.randbelow(10**6):06d}'
         
         # Salva o código (remove códigos anteriores do mesmo e-mail para limpar)
         CodigoRecuperacao.objects.filter(email=email).delete()
@@ -76,7 +103,7 @@ class EnviarCodigoRecuperacaoView(APIView):
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
-        return Response({'mensagem': 'Código enviado com sucesso!'})
+        return resposta
 
 
 class ValidarCodigoRecuperacaoView(APIView):
@@ -84,6 +111,7 @@ class ValidarCodigoRecuperacaoView(APIView):
     Valida se o código informado é correto e se ainda não expirou (1 minuto).
     """
     permission_classes = [AllowAny]
+    throttle_classes = [LimiteTentativaCodigo]
 
     def post(self, request):
         email = request.data.get('email')
@@ -112,6 +140,7 @@ class RedefinirSenhaView(APIView):
     Realiza a troca de senha após a validação do código de recuperação.
     """
     permission_classes = [AllowAny]
+    throttle_classes = [LimiteTentativaCodigo]
 
     def post(self, request):
         email = request.data.get('email')
