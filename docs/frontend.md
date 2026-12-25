@@ -15,7 +15,6 @@ frontend/src/
 ### Páginas públicas
 
 - `pages/Login` — autenticação por SIAPE e senha
-- `pages/Cadastro` — registro de novo usuário (disponível apenas via convite/administrador)
 - `pages/RecuperarSenha` — fluxo de redefinição de senha em três etapas
 
 ### Páginas autenticadas (gestores)
