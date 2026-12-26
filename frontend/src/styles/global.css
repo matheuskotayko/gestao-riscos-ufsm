@@ -22,6 +22,7 @@
   --text-primary: #1f2937;
   --text-secondary: #5b6677;
   --text-tertiary: #94a3b8;
+  --text-accent: var(--primary-blue);
   --shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.08);
   --shadow-card: 0 8px 24px rgba(15, 23, 42, 0.06);
   --overlay-soft: rgba(15, 23, 42, 0.42);
@@ -41,6 +42,7 @@
   --text-primary: #e2e8f0;
   --text-secondary: #b3c0d4;
   --text-tertiary: #7f8ea6;
+  --text-accent: #93c5fd;
   --shadow-soft: 0 18px 40px rgba(2, 6, 23, 0.45);
   --shadow-card: 0 18px 40px rgba(2, 6, 23, 0.4);
   --overlay-soft: rgba(2, 6, 23, 0.7);
@@ -77,6 +79,10 @@ select,
 textarea {
   background-color: var(--surface-input);
   color: var(--text-primary);
+}
+
+:root[data-theme='dark'] input[type='date'] {
+  color-scheme: dark;
 }
 
 input::placeholder,
@@ -342,18 +348,6 @@ a {
   border-color: var(--border-soft);
 }
 
-:root[data-theme='dark'] .advanced-filters-panel .filter-group select,
-:root[data-theme='dark'] .advanced-filters-panel .filter-group input[type='date'] {
-  background: #ffffff;
-  color: #1f2937;
-  border-color: #d1d9e6;
-}
-
-:root[data-theme='dark'] .advanced-filters-panel .filter-group select option {
-  background: #ffffff;
-  color: #1f2937;
-}
-
 :root[data-theme='dark'] .mapa-filters,
 :root[data-theme='dark'] .mapa-filters .filter-group select {
   background: var(--surface-card);
@@ -438,6 +432,7 @@ a {
 :root[data-theme='dark'] .setor-tag,
 :root[data-theme='dark'] .section-number,
 :root[data-theme='dark'] .current-user-tag,
+:root[data-theme='dark'] .setor-option.selected,
 :root[data-theme='dark'] .btn-advanced.active {
   background: rgba(59, 130, 246, 0.16);
   color: #c6dbff;

@@ -305,7 +305,7 @@
 }
 
 .plan-date svg {
-  color: #003470;
+  color: var(--text-accent);
   flex-shrink: 0;
 }
 

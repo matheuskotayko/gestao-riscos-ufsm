@@ -89,12 +89,12 @@
 
 .nav-item:hover {
   background-color: var(--surface-hover);
-  color: var(--primary-blue);
+  color: var(--text-accent);
 }
 
 .nav-item.active {
   background-color: var(--surface-card-alt);
-  color: var(--primary-blue);
+  color: var(--text-accent);
   box-shadow: var(--shadow-card);
 }
 

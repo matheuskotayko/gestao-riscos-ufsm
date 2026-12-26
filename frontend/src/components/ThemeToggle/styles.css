@@ -34,7 +34,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--primary-blue);
+  color: var(--text-accent);
 }
 
 .theme-toggle-text {
