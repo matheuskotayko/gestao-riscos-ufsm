@@ -5,6 +5,7 @@ import ThemeToggle from '../../components/ThemeToggle';
 import { useAuth } from '../../context/AuthContext';
 import { useFeedback } from '../../context/FeedbackContext';
 import api from '../../services/api';
+import { dataLocalISO } from '../../utils/datas';
 import { getApiErrorMessage } from '../../utils/getApiErrorMessage';
 import { getSetorLabel } from '../../utils/unidades';
 import '../NovoPlano/styles.css';
@@ -54,7 +55,7 @@ const EditarPlano = () => {
     descricao_acao: '',
     responsavel: safeUser.nome || '',
     parceiros: '',
-    data_inicio: new Date().toISOString().split('T')[0],
+    data_inicio: dataLocalISO(),
     data_fim: '',
     status: 'Não iniciada',
     progresso: 0,

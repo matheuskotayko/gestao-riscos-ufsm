@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useFeedback } from '../../context/FeedbackContext';
 import api from '../../services/api';
 import { downloadBlob } from '../../utils/downloadFile';
+import { formatarData } from '../../utils/datas';
 import { getApiErrorMessage } from '../../utils/getApiErrorMessage';
 import { getSetorLabel } from '../../utils/unidades';
 import './styles.css';
@@ -288,7 +289,7 @@ const VisualizarPlano = () => {
                   </div>
                   <div className="info-item half">
                     <label>PERÍODO</label>
-                    <span>{new Date(planoAcao.data_inicio).toLocaleDateString()} até {new Date(planoAcao.data_fim).toLocaleDateString()}</span>
+                    <span>{formatarData(planoAcao.data_inicio)} até {formatarData(planoAcao.data_fim)}</span>
                   </div>
                   {planoAcao.observacoes && (
                     <div className="info-item full">
@@ -371,7 +372,7 @@ const VisualizarPlano = () => {
               <div className="monitoramento-lista">
                 {monitoramentos.map((m) => (
                   <div key={m.id} className="monitoramento-item">
-                    <div className="monitor-data">{new Date(m.data_verificacao).toLocaleDateString('pt-BR')}</div>
+                    <div className="monitor-data">{formatarData(m.data_verificacao)}</div>
                     <div className="monitor-campos">
                       <div className="monitor-campo">
                         <strong>Resultados</strong>

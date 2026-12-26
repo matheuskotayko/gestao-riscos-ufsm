@@ -1,15 +1,16 @@
+import { parseData } from './datas';
+
 export function getAlertaPrazo(plano, hoje = new Date()) {
   const dataFim = plano.periodo_acao?.data_fim;
   if (!dataFim || plano.periodo_acao?.data_inicio === null) return null;
+  if (plano.status_tratamento === 'Concluída') return null;
 
   const ref = new Date(hoje);
   ref.setHours(0, 0, 0, 0);
 
-  const fim = new Date(dataFim);
-  fim.setHours(0, 0, 0, 0);
-
-  const dias = Math.round((fim - ref) / 86400000);
+  const dias = Math.round((parseData(dataFim) - ref) / 86400000);
   if (dias < 0) return { tipo: 'atrasada', texto: 'Atrasada' };
+  if (dias === 0) return { tipo: 'vence-breve', texto: 'Vence hoje' };
   if (dias <= 7) return { tipo: 'vence-breve', texto: `Vence em ${dias}d` };
   return null;
 }

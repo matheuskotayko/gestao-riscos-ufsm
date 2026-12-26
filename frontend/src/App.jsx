@@ -48,6 +48,7 @@ function App() {
               <Route path="/unidades" element={<ProtectedRoute><UnidadesAdmin /></ProtectedRoute>} />
 
               <Route path="/" element={<Navigate to="/login" replace />} />
+              <Route path="*" element={<Navigate to="/dashboard" replace />} />
             </Routes>
           </Router>
         </AuthProvider>

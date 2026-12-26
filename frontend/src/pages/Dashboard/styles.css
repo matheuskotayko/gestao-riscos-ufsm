@@ -773,7 +773,7 @@
   color: var(--text-secondary);
 }
 
-[data-theme="dark"] .admin-icon-blue  { background: rgba(0, 52, 112, 0.35); }
+[data-theme="dark"] .admin-icon-blue  { background: rgba(0, 52, 112, 0.35); color: var(--text-accent); }
 [data-theme="dark"] .admin-icon-green { background: rgba(30, 107, 46, 0.3); }
 [data-theme="dark"] .admin-icon-yellow{ background: rgba(138, 94, 0, 0.3); }
 [data-theme="dark"] .admin-icon-red   { background: rgba(185, 28, 28, 0.3); }

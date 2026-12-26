@@ -326,6 +326,7 @@ a {
   background: var(--surface-card-alt);
 }
 
+:root[data-theme='dark'] .unidades-clear-button,
 :root[data-theme='dark'] .btn-cancel,
 :root[data-theme='dark'] .btn-back,
 :root[data-theme='dark'] .btn-cancelar,

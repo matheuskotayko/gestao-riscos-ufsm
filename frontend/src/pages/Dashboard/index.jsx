@@ -5,6 +5,7 @@ import ThemeToggle from '../../components/ThemeToggle';
 import { useAuth } from '../../context/AuthContext';
 import { useFeedback } from '../../context/FeedbackContext';
 import api from '../../services/api';
+import { formatarData } from '../../utils/datas';
 import { getApiErrorMessage } from '../../utils/getApiErrorMessage';
 import { getSetorLabel } from '../../utils/unidades';
 import './styles.css';
@@ -326,14 +327,9 @@ const Dashboard = () => {
     return 'RISCO BAIXO';
   };
 
-  const formatDate = (date) => {
-    if (!date) return null;
-    return new Date(`${date}T00:00:00`).toLocaleDateString('pt-BR');
-  };
-
   const getPlanPeriodLabel = (plano) => {
-    const inicio = formatDate(plano.periodo_acao?.data_inicio);
-    const fim = formatDate(plano.periodo_acao?.data_fim);
+    const inicio = formatarData(plano.periodo_acao?.data_inicio);
+    const fim = formatarData(plano.periodo_acao?.data_fim);
     if (inicio && fim) return `${inicio} até ${fim}`;
     if (inicio) return `Início em ${inicio}`;
     if (fim) return `Fim em ${fim}`;

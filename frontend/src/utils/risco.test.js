@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { getAlertaPrazo, getRiskColorClass, getRiskLabel } from './risco';
 
-const HOJE = new Date('2025-06-16');
+const HOJE = new Date(2025, 5, 16, 8);
 
 function planoComPrazo(dataFim, dataInicio = '2025-01-01') {
   return { periodo_acao: { data_fim: dataFim, data_inicio: dataInicio } };
@@ -28,7 +28,12 @@ describe('getAlertaPrazo', () => {
   it('retorna tipo "vence-breve" quando vence hoje', () => {
     const resultado = getAlertaPrazo(planoComPrazo('2025-06-16'), HOJE);
     expect(resultado?.tipo).toBe('vence-breve');
-    expect(resultado?.texto).toBe('Vence em 0d');
+    expect(resultado?.texto).toBe('Vence hoje');
+  });
+
+  it('retorna null quando o tratamento já foi concluído', () => {
+    const plano = { ...planoComPrazo('2025-06-10'), status_tratamento: 'Concluída' };
+    expect(getAlertaPrazo(plano, HOJE)).toBeNull();
   });
 
   it('retorna tipo "vence-breve" quando vence em 7 dias', () => {
