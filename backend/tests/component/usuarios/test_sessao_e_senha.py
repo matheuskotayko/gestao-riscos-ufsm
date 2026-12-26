@@ -52,7 +52,9 @@ class TestSessao:
         assert fraca.status_code == 400
         assert sessao.get(ME).status_code == 200
 
-        assert sessao.post(url, {**dados, "nova_senha": NOVA, "confirmacao_senha": NOVA}).status_code in (200, 401)
+        forte = sessao.post(url, {**dados, "nova_senha": NOVA, "confirmacao_senha": NOVA})
+        assert forte.status_code == 200
+        assert sessao.get(ME).status_code == 401
 
 
 @pytest.mark.django_db
