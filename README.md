@@ -53,7 +53,7 @@ O login usa a matrícula SIAPE e devolve um token, enviado pelo frontend nas cha
 
 - **Permissões no servidor:** cada gravação confere o perfil e o vínculo do usuário com a unidade.
 - **Sessões curtas:** o token vale 12 horas a partir do login, e sair ou trocar a senha o invalida.
-- **Força bruta:** login e recuperação de senha têm limite de tentativas por conta.
+- **Força bruta:** o login da API e a recuperação de senha têm limite de tentativas por conta. O painel `/admin/` do Django não tem esse limite e não deve ficar exposto na internet.
 - **Seguro por padrão:** sem `SECRET_KEY` o backend não inicia, e `DEBUG` vem desligado.
 
 ## Como rodar
