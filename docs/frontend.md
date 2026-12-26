@@ -78,7 +78,7 @@ Quando um superusuário acessa `/dashboard`, o sistema exibe um painel administr
 
 ### Edição do plano (`EditarPlano`)
 
-- botão "Duplicar plano" cria uma cópia completa (risco + ações de tratamento) e redireciona para o novo plano
+- botão "Duplicar plano" cria uma cópia do risco, sem as ações de tratamento, e redireciona para o novo plano
 - botão "Relatório Gerencial" exporta um PDF consolidado com distribuição por categoria, unidade e nível
 
 ## Soft delete na interface

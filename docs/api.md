@@ -1,62 +1,62 @@
 # API
 
-## Visao geral
+## Visão geral
 
-O backend expoe uma API REST organizada em dois grandes grupos:
+O backend expõe uma API REST organizada em dois grandes grupos:
 
 - `/api/usuarios/`
 - `/api/riscos/`
 
-O projeto utiliza **Token Authentication** com Django REST Framework. Rotas publicas sao apenas login, recuperacao de senha e listagem simples de unidades. Todas as demais exigem token valido no header `Authorization: Token <token>`.
+O projeto utiliza **Token Authentication** com Django REST Framework. Rotas públicas são apenas login, recuperação de senha e listagem simples de unidades. Todas as demais exigem token valido no header `Authorization: Token <token>`.
 
 ---
 
-## Rotas de usuarios
+## Rotas de usuários
 
-### Autenticacao
+### Autenticação
 
 - `POST /api/usuarios/login/`
-  - autentica um usuario com `siape` e `senha`;
-  - retorna o token de acesso e os dados do usuario;
-  - o token vale 12 horas a partir do ultimo login;
+  - autentica um usuário com `siape` e `senha`;
+  - retorna o token de acesso e os dados do usuário;
+  - o token vale 12 horas a partir do último login;
   - limite de 10 tentativas por minuto por SIAPE.
 
 - `POST /api/usuarios/logout/`
-  - invalida o token, encerrando a sessao em todos os dispositivos.
+  - invalida o token, encerrando a sessão em todos os dispositivos.
 
 - `GET /api/usuarios/me/`
-  - retorna os dados do usuario autenticado: `uuid`, `siape`, `nome`, `email`, `setores`, `cargo`, `ativo`, `is_superuser` e `sem_equipe_desde`.
+  - retorna os dados do usuário autenticado: `uuid`, `siape`, `nome`, `email`, `setores`, `cargo`, `ativo`, `is_superuser` e `sem_equipe_desde`.
 
 - `PATCH /api/usuarios/me/`
-  - atualiza e-mail e senha do usuario autenticado; ambos exigem `senha_atual`;
-  - ao trocar a senha, as outras sessoes sao encerradas e a resposta traz um novo `token`;
-  - o campo `id_setores` (unidade/departamento) so pode ser alterado pelo superusuario; gestores comuns nao podem trocar o proprio setor via este endpoint.
+  - atualiza e-mail e senha do usuário autenticado; ambos exigem `senha_atual`;
+  - ao trocar a senha, as outras sessões são encerradas e a resposta traz um novo `token`;
+  - o campo `id_setores` (unidade/departamento) só pode ser alterado pelo superusuário; gestores comuns não podem trocar o próprio setor via este endpoint.
 
 ---
 
-### Cadastro de gestores (restrito a superusuario)
+### Cadastro de gestores (restrito a superusuário)
 
 - `POST /api/usuarios/registro/`
   - cria um novo gestor no sistema;
-  - **requer autenticacao e perfil superusuario**;
+  - **requer autenticação e perfil superusuário**;
   - payload: `siape`, `nome`, `email`, `senha`, `id_setores`, `cargo`;
-  - campo `cargo`: `"gestor"` (padrao) ou `"gestor_adm"`;
-  - retorna os dados do usuario criado (sem token).
+  - campo `cargo`: `"gestor"` (padrão) ou `"gestor_adm"`;
+  - retorna os dados do usuário criado (sem token).
 
 ---
 
-### Gestao administrativa de usuarios (superusuario only)
+### Gestão administrativa de usuários (superusuário only)
 
 - `GET /api/usuarios/gestores/`
-  - lista todos os usuarios cadastrados (ativos e inativos);
-  - suporta busca por `search` (nome, SIAPE ou e-mail) e paginacao.
+  - lista todos os usuários cadastrados (ativos e inativos);
+  - suporta busca por `search` (nome, SIAPE ou e-mail) e paginação.
 
 - `DELETE /api/usuarios/gestores/{uuid}/`
-  - **soft delete**: desativa o usuario (ativo=False) sem remover do banco;
-  - nao e permitido desativar superusuarios ou a propria conta.
+  - **soft delete**: desativa o usuário (ativo=False) sem remover do banco;
+  - não é permitido desativar superusuários ou a própria conta.
 
 - `POST /api/usuarios/gestores/{uuid}/reativar/`
-  - reativa um usuario previamente desativado.
+  - reativa um usuário previamente desativado.
 
 ---
 
@@ -64,62 +64,62 @@ O projeto utiliza **Token Authentication** com Django REST Framework. Rotas publ
 
 - `GET /api/usuarios/setores/`
   - lista as unidades/departamentos disponiveis;
-  - endpoint publico e somente leitura, nao exige autenticacao.
+  - endpoint público e somente leitura, não exige autenticação.
 
 - `PATCH /api/usuarios/setores/{id}/`
   - edita os dados de uma unidade;
-  - **requer superusuario**.
+  - **requer superusuário**.
 
 - `GET /api/usuarios/setores/admin/`
-  - listagem administrativa completa com busca, filtros e paginacao;
-  - requer superusuario.
+  - listagem administrativa completa com busca, filtros e paginação;
+  - requer superusuário.
 
-#### Parametros de filtro — `GET /api/usuarios/setores/admin/`
+#### Parâmetros de filtro — `GET /api/usuarios/setores/admin/`
 
-| Parametro   | Tipo   | Descricao                                 |
+| Parâmetro   | Tipo   | Descrição                                 |
 |-------------|--------|-------------------------------------------|
 | `search`    | string | Busca por nome, sigla ou label da unidade |
 | `centro`    | string | Filtra pelo campo `sigla_centro`          |
 | `tipo`      | string | Filtra pelo campo `tipo_unidade`          |
 | `incluir_inativas` | bool | `true` inclui unidades desativadas  |
-| `page`      | int    | Numero da pagina (default: 1)             |
-| `page_size` | int    | Itens por pagina (default: 20)            |
+| `page`      | int    | Número da página (default: 1)             |
+| `page_size` | int    | Itens por página (default: 20)            |
 
 - `GET /api/usuarios/setores/{id}/membros/`
   - lista os membros vinculados ao setor.
 
 - `POST /api/usuarios/setores/{id}/adicionar_membro/`
-  - adiciona um usuario ao setor pelo `siape`;
-  - **requer `gestor_adm` da propria unidade ou superusuario**;
-  - ao adicionar, limpa o campo `sem_equipe_desde` do usuario adicionado.
+  - adiciona um usuário ao setor pelo `siape`;
+  - **requer `gestor_adm` da própria unidade ou superusuário**;
+  - ao adicionar, limpa o campo `sem_equipe_desde` do usuário adicionado.
 
 - `POST /api/usuarios/setores/{id}/remover_membro/`
-  - remove um usuario do setor;
-  - **requer `gestor_adm` da propria unidade ou superusuario**;
-  - se o usuario ficar sem nenhum setor, registra `sem_equipe_desde` com a data/hora atual; apos 7 dias sem setor, o acesso e bloqueado automaticamente.
+  - remove um usuário do setor;
+  - **requer `gestor_adm` da própria unidade ou superusuário**;
+  - se o usuário ficar sem nenhum setor, registra `sem_equipe_desde` com a data/hora atual; após 7 dias sem setor, o acesso é bloqueado automaticamente.
 
 ---
 
-### Recuperacao de senha
+### Recuperação de senha
 
 - `POST /api/usuarios/recuperar-senha/enviar/`
-  - envia o codigo de recuperacao para o e-mail informado;
-  - a resposta e a mesma para e-mails nao cadastrados;
+  - envia o código de recuperação para o e-mail informado;
+  - a resposta é a mesma para e-mails não cadastrados;
   - limite de 10 envios por hora por e-mail.
 
 - `POST /api/usuarios/recuperar-senha/validar/`
-  - valida o codigo recebido (expira em 1 minuto).
+  - valida o código recebido (expira em 1 minuto).
 
 - `POST /api/usuarios/recuperar-senha/redefinir/`
-  - redefine a senha com o codigo validado e encerra as sessoes abertas;
-  - recusa senhas curtas, comuns ou so com numeros;
+  - redefine a senha com o código validado e encerra as sessões abertas;
+  - recusa senhas curtas, comuns ou só com números;
   - `validar/` e `redefinir/` compartilham o limite de 20 tentativas por hora por e-mail.
 
 ---
 
 ## Rotas de riscos
 
-### Estrutura estrategica (PDI)
+### Estrutura estratégica (PDI)
 
 Rotas somente leitura.
 
@@ -130,64 +130,64 @@ Rotas somente leitura.
   - lista os objetivos do PDI; filtrados por desafio no frontend.
 
 - `GET /api/riscos/macroprocessos/`
-  - lista os macroprocessos vinculaveis a um risco.
+  - lista os macroprocessos vinculáveis a um risco.
 
 ---
 
 ### Planos de risco (CRUD principal)
 
 - `GET /api/riscos/planos/`
-  - lista os planos de risco ativos com suporte a filtros, busca e paginacao;
-  - superusuarios podem incluir registros desativados com `?incluir_inativos=true`.
+  - lista os planos de risco ativos com suporte a filtros, busca e paginação;
+  - superusuários podem incluir registros desativados com `?incluir_inativos=true`.
 
 - `POST /api/riscos/planos/`
-  - cria um novo plano de risco (apenas para setores do usuario).
+  - cria um novo plano de risco (apenas para setores do usuário).
 
 - `GET /api/riscos/planos/{uuid}/`
-  - retorna um plano especifico com todos os detalhes.
+  - retorna um plano específico com todos os detalhes.
 
 - `PATCH /api/riscos/planos/{uuid}/`
-  - atualiza campos de um plano existente (apenas do setor do usuario).
+  - atualiza campos de um plano existente (apenas do setor do usuário).
 
 - `DELETE /api/riscos/planos/{uuid}/`
-  - **soft delete**: desativa o plano (ativo=False) e propaga a desativacao para PlanoAcao e Monitoramento vinculados;
-  - o registro permanece no banco e pode ser consultado por superusuarios.
+  - **soft delete**: desativa o plano (ativo=False) e propaga a desativação para PlanoAcao e Monitoramento vinculados;
+  - o registro permanece no banco e pode ser consultado por superusuários.
 
 - `POST /api/riscos/planos/{uuid}/duplicar/`
-  - cria uma copia do plano de risco, incluindo os planos de acao vinculados;
-  - retorna o novo plano com seu proprio UUID.
+  - cria uma cópia do plano de risco, sem os planos de ação;
+  - retorna o novo plano com seu próprio UUID.
 
 - `GET /api/riscos/planos/{uuid}/historico/`
-  - retorna o historico de alteracoes do plano em ordem cronologica decrescente;
-  - cada entrada contem `usuario_nome`, `data_hora` e `descricao` da acao realizada.
+  - retorna o histórico de alterações do plano em ordem cronológica decrescente;
+  - cada entrada contém `usuario_nome`, `data_hora` e `descricao` da ação realizada.
 
-#### Parametros de filtro — `GET /api/riscos/planos/`
+#### Parâmetros de filtro — `GET /api/riscos/planos/`
 
-| Parametro          | Tipo    | Descricao                                                                  |
+| Parâmetro          | Tipo    | Descrição                                                                  |
 |--------------------|---------|----------------------------------------------------------------------------|
-| `search`           | string  | Busca por evento, causa, consequencia, macroprocesso, objetivo e responsavel |
+| `search`           | string  | Busca por evento, causa, consequência, macroprocesso, objetivo e responsável |
 | `setor`            | int     | Filtra pelo ID da unidade/setor                                            |
 | `categoria`        | string  | Filtra pela categoria do risco                                             |
-| `data_inicio`      | date    | Filtra planos com data de inicio >= valor (ISO)                            |
+| `data_inicio`      | date    | Filtra planos com data de início >= valor (ISO)                            |
 | `data_fim`         | date    | Filtra planos com data de fim <= valor (ISO)                               |
 | `ordenacao`        | string  | `asc`, `desc`, `nivel_asc`, `nivel_desc`, `prazo_asc` ou `prazo_desc`     |
-| `page`             | int     | Numero da pagina                                                           |
-| `incluir_inativos` | boolean | `true` para incluir desativados (somente superusuario)                     |
+| `page`             | int     | Número da página                                                           |
+| `incluir_inativos` | boolean | `true` para incluir desativados (somente superusuário)                     |
 
 ---
 
 ### Dashboard gerencial
 
 - `GET /api/riscos/planos/dashboard/`
-  - retorna dados consolidados do sistema para exibicao na dashboard.
+  - retorna dados consolidados do sistema para exibição na dashboard.
 
-#### Parametros de filtro — `GET /api/riscos/planos/dashboard/`
+#### Parâmetros de filtro — `GET /api/riscos/planos/dashboard/`
 
-| Parametro     | Tipo   | Descricao                          |
+| Parâmetro     | Tipo   | Descrição                          |
 |---------------|--------|------------------------------------|
 | `setor`       | int    | Filtra dados pelo ID da unidade    |
 | `data_inicio` | date   | Filtra planos a partir dessa data  |
-| `data_fim`    | date   | Filtra planos ate essa data        |
+| `data_fim`    | date   | Filtra planos até essa data        |
 | `search`      | string | Busca textual sobre os planos      |
 
 ---
@@ -195,31 +195,31 @@ Rotas somente leitura.
 ### Mapa de riscos (analytics)
 
 - `GET /api/riscos/planos/mapa-analytics/`
-  - retorna dados analiticos para o mapa de riscos.
+  - retorna dados analíticos para o mapa de riscos.
 
-#### Parametros de filtro — `GET /api/riscos/planos/mapa-analytics/`
+#### Parâmetros de filtro — `GET /api/riscos/planos/mapa-analytics/`
 
-| Parametro   | Tipo   | Descricao                      |
+| Parâmetro   | Tipo   | Descrição                      |
 |-------------|--------|--------------------------------|
 | `setor`     | int    | Filtra pelo ID da unidade      |
 | `categoria` | string | Filtra pela categoria do risco |
 
 ---
 
-### Estatisticas resumidas
+### Estatísticas resumidas
 
 - `GET /api/riscos/planos/estatisticas/`
-  - retorna contagens rapidas de riscos por nivel.
+  - retorna contagens rápidas de riscos por nível.
 
 ---
 
-### Exportacoes
+### Exportações
 
 - `GET /api/riscos/planos/exportar-excel/`
-  - exporta a lista filtrada de planos em formato Excel (`.xlsx`); aceita os mesmos parametros de filtro da listagem.
+  - exporta a lista filtrada de planos em formato Excel (`.xlsx`); aceita os mesmos parâmetros de filtro da listagem.
 
 - `GET /api/riscos/planos/exportar-relatorio/`
-  - exporta um relatorio gerencial consolidado em formato PDF, com distribuicao por categoria, unidade e nivel de risco.
+  - exporta um relatório gerencial consolidado em formato PDF, com distribuição por categoria, unidade e nível de risco.
 
 - `GET /api/riscos/planos/{uuid}/exportar-excel/`
   - exporta o plano individual em formato Excel.
@@ -229,34 +229,34 @@ Rotas somente leitura.
 
 ---
 
-### Planos de acao e monitoramentos
+### Planos de ação e monitoramentos
 
 - `GET|POST /api/riscos/acoes/`
-  - lista e cria planos de acao vinculados a um risco;
-  - suporta filtro `?risco=<uuid>` para retornar apenas as acoes de um plano especifico;
-  - no payload de criacao, o campo `risco` aceita o UUID do risco (nao o ID interno);
+  - lista e cria planos de ação vinculados a um risco;
+  - suporta filtro `?risco=<uuid>` para retornar apenas as ações de um plano específico;
+  - no payload de criação, o campo `risco` aceita o UUID do risco (não o ID interno);
   - campo `progresso` (0–100): informado pelo gestor; vira 100 quando o status passa a `Concluída`.
 
 - `GET|PATCH|DELETE /api/riscos/acoes/{id}/`
-  - detalha, atualiza ou desativa (soft delete) um plano de acao.
+  - detalha, atualiza ou desativa (soft delete) um plano de ação.
 
 - `GET|POST /api/riscos/monitoramentos/`
   - lista e cria registros de monitoramento;
-  - suporta filtro `?risco=<uuid>` para retornar apenas os monitoramentos de um plano especifico;
-  - no payload de criacao, o campo `risco` aceita o UUID do risco (nao o ID interno).
+  - suporta filtro `?risco=<uuid>` para retornar apenas os monitoramentos de um plano específico;
+  - no payload de criação, o campo `risco` aceita o UUID do risco (não o ID interno).
 
 - `GET|PATCH|DELETE /api/riscos/monitoramentos/{id}/`
   - detalha, atualiza ou desativa (soft delete) um monitoramento.
 
 ---
 
-## Observacoes importantes
+## Observações importantes
 
-- a listagem de unidades (`/api/usuarios/setores/`) e publica e nao exige autenticacao;
-- o cadastro de novos usuarios (`/api/usuarios/registro/`) exige superusuario — nao ha auto-cadastro publico;
-- adicionar e remover membros de equipe exige `gestor_adm` da propria unidade ou superusuario;
-- operacoes `DELETE` nos recursos de riscos sao **soft delete**: os dados permanecem no banco marcados como `ativo=False`;
-- campos `nivel_risco` e `nivel_residual` sao calculados automaticamente pelo backend no `save()` do model;
-- identificadores publicos (URLs, respostas da API) usam sempre `uuid` — IDs internos sequenciais nunca sao expostos ao cliente;
-- a edicao de riscos respeita o vinculo do usuario com a unidade correspondente (permissao `PertenceAoSetorDoRisco`);
-- gestores sem setor ha mais de 7 dias tem o acesso bloqueado automaticamente; o campo `sem_equipe_desde` na resposta de `/api/usuarios/me/` indica quando o bloqueio comecara.
+- a listagem de unidades (`/api/usuarios/setores/`) é pública e não exige autenticação;
+- o cadastro de novos usuários (`/api/usuarios/registro/`) exige superusuário — não há auto-cadastro público;
+- adicionar e remover membros de equipe exige `gestor_adm` da própria unidade ou superusuário;
+- operações `DELETE` nos recursos de riscos são **soft delete**: os dados permanecem no banco marcados como `ativo=False`;
+- campos `nivel_risco` e `nivel_residual` são calculados automaticamente pelo backend no `save()` do model;
+- riscos e usuários são identificados por `uuid` nas URLs, para não expor uma sequência previsível;
+- a edição de riscos respeita o vínculo do usuário com a unidade correspondente (permissão `PertenceAoSetorDoRisco`);
+- gestores sem setor há mais de 7 dias têm o acesso bloqueado automaticamente; o campo `sem_equipe_desde` na resposta de `/api/usuarios/me/` indica quando o bloqueio começará.

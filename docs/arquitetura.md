@@ -118,7 +118,7 @@ Os arquivos `models.py` definem as entidades do sistema e as relações com o ba
 No app `usuarios`, os principais models são:
 
 - `Setor`: representa uma unidade administrativa da UFSM (alias público: `UnidadeOrganizacional`).
-- `Usuario`: usuário customizado autenticado por SIAPE, vinculado a múltiplos setores. Possui campo `cargo` (`gestor` ou `gestor_adm`), campo `uuid` (identificador público exposto pela API — o ID interno sequencial nunca é retornado ao cliente), campo `sem_equipe_desde` (data em que o usuário ficou sem setor; após 7 dias, `is_active` retorna `False` e o acesso é bloqueado) e suporte a soft delete via campo `ativo`.
+- `Usuario`: usuário customizado autenticado por SIAPE, vinculado a múltiplos setores. Possui campo `cargo` (`gestor` ou `gestor_adm`), campo `uuid` (identificador usado nas URLs), campo `sem_equipe_desde` (data em que o usuário ficou sem setor; após 7 dias, `is_active` retorna `False` e o acesso é bloqueado) e suporte a soft delete via campo `ativo`.
 - `CodigoRecuperacao`: código temporário usado no fluxo de recuperação de senha.
 
 No app `riscos`, os principais models são:
@@ -159,7 +159,7 @@ No app `usuarios`, existem endpoints para:
 No app `riscos`, existem endpoints para:
 
 - CRUD de riscos (rotas de detalhe usam UUID);
-- duplicação de plano de risco (copia o risco e seus planos de ação);
+- duplicação de plano de risco (copia o risco, sem os planos de ação);
 - histórico de alterações do plano;
 - listagem de desafios, objetivos e macroprocessos;
 - busca expandida: evento, causa, consequência, macroprocesso, objetivo e responsável;
@@ -225,7 +225,7 @@ Um usuário pode estar vinculado a vários setores. Esse vínculo é usado para:
 
 ### Identificadores públicos (UUID)
 
-Os IDs internos sequenciais nunca são expostos ao cliente. Todas as rotas de detalhe, atualização, exclusão, duplicação, histórico e exportação usam o campo `uuid` do model. Isso evita enumeração e exposição da estrutura interna do banco.
+As rotas de riscos e usuários usam o campo `uuid` do model em vez do ID sequencial, o que evita a enumeração dos registros. Ações, monitoramentos e unidades ainda usam o ID interno.
 
 ### Riscos e cálculo de nível
 

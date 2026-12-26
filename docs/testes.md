@@ -1,22 +1,22 @@
 # Testes
 
-## Visao geral
+## Visão geral
 
-O projeto possui uma base de testes automatizados no backend (Pytest) e no frontend (Vitest). As secoes abaixo detalham a suite do backend. Para deixar a organizacao mais clara, a suite agora esta separada por **tipo de teste**:
+O projeto possui uma base de testes automatizados no backend (Pytest) e no frontend (Vitest). As seções abaixo detalham a suite do backend. Para deixar a organização mais clara, a suite agora está separada por **tipo de teste**:
 
-- **testes unitarios**
+- **testes unitários**
 - **testes de componente**
-- **testes de integracao**
+- **testes de integração**
 
-Essa divisao facilita a leitura tecnica, a documentacao academica e a futura evolucao da pipeline.
+Essa divisão facilita a leitura técnica, a documentação acadêmica e a futura evolução da pipeline.
 
 ## Ferramentas utilizadas
 
-- **Pytest**: execucao e organizacao da suite
-- **Pytest-Django**: integracao com o ambiente Django
-- **Pytest-Cov**: geracao de cobertura
-- **Django REST Framework APIClient**: validacao dos endpoints REST
-- **call_command** do Django: execucao de comandos de management em testes de seed
+- **Pytest**: execução e organização da suite
+- **Pytest-Django**: integração com o ambiente Django
+- **Pytest-Cov**: geração de cobertura
+- **Django REST Framework APIClient**: validação dos endpoints REST
+- **call_command** do Django: execução de comandos de management em testes de seed
 
 ## Estrutura atual
 
@@ -35,7 +35,7 @@ backend/tests/
 
 Arquivos atualmente presentes:
 
-### Unitarios
+### Unitários
 
 - `backend/tests/unit/usuarios/test_models.py`
 - `backend/tests/unit/usuarios/test_serializers.py`
@@ -55,7 +55,7 @@ Arquivos atualmente presentes:
 - `backend/tests/component/usuarios/test_sessao_e_senha.py`
 - `backend/tests/component/test_permissoes_escrita.py`
 
-### Integracao
+### Integração
 
 - `backend/tests/integration/test_dashboard_fluxo_risco.py`
 - `backend/tests/integration/test_mapa_fluxo_risco.py`
@@ -65,11 +65,11 @@ Arquivos atualmente presentes:
 
 ## Fixtures compartilhadas
 
-Para reduzir repeticao e facilitar a manutencao, a suite agora possui fixtures compartilhadas em:
+Para reduzir repetição e facilitar a manutenção, a suite agora possui fixtures compartilhadas em:
 
 - `backend/tests/conftest.py`
 
-As fixtures principais hoje sao:
+As fixtures principais hoje são:
 
 - `api_client`
 - `setor_oficial`
@@ -84,81 +84,81 @@ As fixtures principais hoje sao:
 - `risco_com_plano`
 - `risco_com_monitoramento`
 
-## Testes unitarios
+## Testes unitários
 
-Os testes unitarios validam comportamentos isolados de classes, metodos e regras pequenas de dominio.
+Os testes unitários validam comportamentos isolados de classes, métodos e regras pequenas de domínio.
 
-### Arquivos classificados como unitarios
+### Arquivos classificados como unitários
 
 - `backend/tests/unit/usuarios/test_models.py`
 - `backend/tests/unit/riscos/test_models.py`
 - `backend/tests/unit/riscos/test_seed_data.py`
 
-### O que esta coberto como teste unitario
+### O que está coberto como teste unitário
 
 #### `backend/tests/unit/usuarios/test_models.py`
 
-- criacao de `Setor`
-- geracao de `label_curto` e `label_completo`
-- criacao de usuario comum
-- validacao de erro ao criar usuario sem SIAPE
-- validacao de erro ao criar superusuario com flags inconsistentes
-- criacao valida de superusuario
+- criação de `Setor`
+- geração de `label_curto` e `label_completo`
+- criação de usuário comum
+- validação de erro ao criar usuário sem SIAPE
+- validação de erro ao criar superusuário com flags inconsistentes
+- criação válida de superusuário
 
 #### `backend/tests/unit/usuarios/test_serializers.py`
 
-- criacao de usuario por serializer com vinculo de unidade
-- atualizacao parcial de perfil
-- validacao da senha atual
-- validacao da confirmacao de senha
-- aplicacao correta de nova senha
+- criação de usuário por serializer com vínculo de unidade
+- atualização parcial de perfil
+- validação da senha atual
+- validação da confirmação de senha
+- aplicação correta de nova senha
 
 #### `backend/tests/unit/usuarios/test_importacao_unidades.py`
 
-- retorno do caminho padrao do csv oficial
-- falha quando o arquivo nao existe
-- falha quando faltam campos obrigatorios
+- retorno do caminho padrão do csv oficial
+- falha quando o arquivo não existe
+- falha quando faltam campos obrigatórios
 - ignorar linhas incompletas
-- atualizacao de unidade oficial ja existente
+- atualização de unidade oficial já existente
 
 #### `backend/tests/unit/riscos/test_models.py`
 
-- calculo automatico de `nivel_risco`
-- calculo automatico de `nivel_residual`
-- criacao de `PlanoAcao`
-- criacao de `Monitoramento`
-- representacoes textuais basicas dos modelos relacionados
-- soft delete: risco permanece no banco com ativo=False apos delete()
-- soft delete: risco some do queryset padrao apos delete()
+- cálculo automático de `nivel_risco`
+- cálculo automático de `nivel_residual`
+- criação de `PlanoAcao`
+- criação de `Monitoramento`
+- representações textuais básicas dos modelos relacionados
+- soft delete: risco permanece no banco com ativo=False após delete()
+- soft delete: risco some do queryset padrão após delete()
 - soft delete em cascata: PlanoAcao e Monitoramento desativados junto com o Risco
 
 #### `backend/tests/unit/riscos/test_seed_data.py`
 
-- presenca dos desafios PDI iniciais
-- presenca dos macroprocessos iniciais
-- presenca dos objetivos PDI iniciais
-- relacao esperada entre objetivo e desafio
+- presença dos desafios PDI iniciais
+- presença dos macroprocessos iniciais
+- presença dos objetivos PDI iniciais
+- relação esperada entre objetivo e desafio
 
 #### `backend/tests/unit/riscos/test_serializers.py`
 
-- serializacao dos detalhes relacionados do risco
-- criacao de risco com payload valido
-- rejeicao de categoria invalida
-- rejeicao de campo obrigatorio ausente
-- rejeicao de probabilidade ou impacto fora do intervalo 1-5
-- `TestPlanoAcaoSerializerUUID`: criacao de PlanoAcao com UUID do risco no campo `risco`; rejeicao de UUID invalido
-- `TestMonitoramentoSerializerUUID`: criacao de Monitoramento com UUID do risco no campo `risco`; rejeicao de UUID invalido
+- serialização dos detalhes relacionados do risco
+- criação de risco com payload válido
+- rejeição de categoria inválida
+- rejeição de campo obrigatório ausente
+- rejeição de probabilidade ou impacto fora do intervalo 1-5
+- `TestPlanoAcaoSerializerUUID`: criação de PlanoAcao com UUID do risco no campo `risco`; rejeição de UUID inválido
+- `TestMonitoramentoSerializerUUID`: criação de Monitoramento com UUID do risco no campo `risco`; rejeição de UUID inválido
 
 #### `backend/tests/unit/riscos/test_exporters.py`
 
-- comportamento dos helpers internos de exportacao
-- exportacao da lista em Excel
-- exportacao do plano individual em Excel
-- exportacao do plano individual em PDF
+- comportamento dos helpers internos de exportação
+- exportação da lista em Excel
+- exportação do plano individual em Excel
+- exportação do plano individual em PDF
 
 ## Testes de componente
 
-Nesta documentacao, estamos tratando como **testes de componente** aqueles que validam um modulo funcional do sistema em uma camada especifica, normalmente um endpoint, view ou comando.
+Nesta documentação, estamos tratando como **testes de componente** aqueles que validam um módulo funcional do sistema em uma camada específica, normalmente um endpoint, view ou comando.
 
 ### Arquivos classificados como testes de componente
 
@@ -167,76 +167,76 @@ Nesta documentacao, estamos tratando como **testes de componente** aqueles que v
 - `backend/tests/component/usuarios/test_views.py`
 - `backend/tests/component/riscos/test_views.py`
 
-### O que esta coberto como teste de componente
+### O que está coberto como teste de componente
 
 #### `backend/tests/component/usuarios/test_importar_unidades_ufsm.py`
 
-- execucao do comando `importar_unidades_ufsm`
-- importacao de unidades oficiais com os metadados da UFSM
-- geracao correta de labels curto e completo
-- idempotencia da importacao
-- desativacao opcional de setores legados
+- execução do comando `importar_unidades_ufsm`
+- importação de unidades oficiais com os metadados da UFSM
+- geração correta de labels curto e completo
+- idempotência da importação
+- desativação opcional de setores legados
 
 #### `backend/tests/component/usuarios/test_normalizar_setores_legados.py`
 
-- localizacao da unidade oficial equivalente para um setor legado
-- remapeamento de vinculos antigos de usuario para unidade oficial
+- localização da unidade oficial equivalente para um setor legado
+- remapeamento de vínculos antigos de usuário para unidade oficial
 - remapeamento de riscos antigos para unidades oficiais equivalentes
 
 #### `backend/tests/component/usuarios/test_views.py`
 
 - login
-- registro de novo usuario (restrito a superusuario)
+- registro de novo usuário (restrito a superusuário)
 - leitura de perfil autenticado
-- atualizacao de perfil
-- envio, validacao e redefinicao de senha
-- listagem publica de setores
-- listagem administrativa de unidades da UFSM exclusiva para superusuario
+- atualização de perfil
+- envio, validação e redefinição de senha
+- listagem pública de setores
+- listagem administrativa de unidades da UFSM exclusiva para superusuário
 - listagem de membros por setor
-- adicao e remocao de membros da equipe (restrito a gestor_adm)
-- bloqueio de registro para nao autenticado e gestor comum
-- listagem administrativa de usuarios (superusuario)
-- soft delete e reativacao de usuario pelo admin
-- bloqueio de desativacao de superusuario
+- adição e remoção de membros da equipe (restrito a gestor_adm)
+- bloqueio de registro para não autenticado e gestor comum
+- listagem administrativa de usuários (superusuário)
+- soft delete e reativação de usuário pelo admin
+- bloqueio de desativação de superusuário
 
 #### `backend/tests/component/riscos/test_views.py`
 
 - leitura de riscos por gestores de setores diferentes
-- bloqueio de edicao indevida
-- bloqueio de criacao em setor nao vinculado
-- verificacao da permissao `PertenceAoSetorDoRisco`
-- paginacao da listagem de planos
+- bloqueio de edição indevida
+- bloqueio de criação em setor não vinculado
+- verificação da permissão `PertenceAoSetorDoRisco`
+- paginação da listagem de planos
 - filtros por setor
-- busca textual expandida (evento, causa, consequencia, macroprocesso, objetivo, responsavel)
-- ordenacao estavel de objetivos e macroprocessos
-- ordenacao por nivel de risco e prazo
-- exportacao para Excel
-- exportacao para PDF
-- dados consolidados da dashboard com filtros por setor e periodo
-- dados analiticos da dashboard e do mapa de riscos
+- busca textual expandida (evento, causa, consequência, macroprocesso, objetivo, responsável)
+- ordenação estável de objetivos e macroprocessos
+- ordenação por nível de risco e prazo
+- exportação para Excel
+- exportação para PDF
+- dados consolidados da dashboard com filtros por setor e período
+- dados analíticos da dashboard e do mapa de riscos
 - soft delete: DELETE retorna 204 e mantém registro com ativo=False
 - soft delete: risco desativado retorna 404 para gestores
-- superusuario ve riscos desativados com `?incluir_inativos=true`
+- superusuário ve riscos desativados com `?incluir_inativos=true`
 - `TestRiscoSerializerCamposComputados`: campos `nivel_risco` e `nivel_residual` calculados e expostos no serializer
-- `TestPlanoAcaoAutoProgresso`: campo `progresso` vira 100 ao concluir a acao
-- `TestDuplicarRisco`: endpoint `POST /{uuid}/duplicar/` cria copia do risco com planos de acao; retorna UUID distinto do original
-- `TestHistoricoPlano`: endpoint `GET /{uuid}/historico/` retorna entradas em ordem decrescente; registra historico na criacao e edicao do plano
-- `TestMonitoramentoViewSet`: criacao e listagem de monitoramentos com filtro por UUID do risco; campo `risco` aceita UUID
-- `TestPlanoAcaoFiltroUUID`: filtro `?risco=<uuid>` retorna apenas acoes do risco informado; UUID invalido retorna lista vazia
-- `TestBuscaExpandidaEOrdenacao`: busca por macroprocesso, objetivo e responsavel; ordenacao por `nivel_asc`, `nivel_desc`, `prazo_asc` e `prazo_desc`
+- `TestPlanoAcaoAutoProgresso`: campo `progresso` vira 100 ao concluir a ação
+- `TestDuplicarRisco`: endpoint `POST /{uuid}/duplicar/` cria cópia do risco sem planos de ação; retorna UUID distinto do original
+- `TestHistoricoPlano`: endpoint `GET /{uuid}/historico/` retorna entradas em ordem decrescente; registra histórico na criação e edição do plano
+- `TestMonitoramentoViewSet`: criação e listagem de monitoramentos com filtro por UUID do risco; campo `risco` aceita UUID
+- `TestPlanoAcaoFiltroUUID`: filtro `?risco=<uuid>` retorna apenas ações do risco informado; UUID inexistente retorna lista vazia
+- `TestBuscaExpandidaEOrdenacao`: busca por macroprocesso, objetivo e responsável; ordenação por `nivel_asc`, `nivel_desc`, `prazo_asc` e `prazo_desc`
 - `TestExportarRelatorioGerencial`: endpoint `GET /exportar-relatorio/` retorna PDF com Content-Type correto
 
-## Testes de integracao
+## Testes de integração
 
-Os testes de integracao verificam a comunicacao entre mais de uma camada do sistema, por exemplo:
+Os testes de integração verificam a comunicação entre mais de uma camada do sistema, por exemplo:
 
-- requisicao HTTP -> view -> serializer -> model -> banco
+- requisição HTTP -> view -> serializer -> model -> banco
 - comando de management -> model -> banco
-- regra de negocio + autenticacao + permissao + persistencia
+- regra de negócio + autenticação + permissão + persistência
 
-### Arquivos atuais de integracao
+### Arquivos atuais de integração
 
-Hoje a pasta de integracao ja possui arquivos reais:
+Hoje a pasta de integração já possui arquivos reais:
 
 - `backend/tests/integration/test_dashboard_fluxo_risco.py`
 - `backend/tests/integration/test_mapa_fluxo_risco.py`
@@ -246,14 +246,14 @@ Hoje a pasta de integracao ja possui arquivos reais:
 
 ### O que estes testes cobrem
 
-- criacao de risco e reflexo na dashboard
-- criacao de risco e reflexo no mapa de riscos
-- exportacao de plano individual em PDF e Excel
-- fluxo completo de recuperacao de senha
+- criação de risco e reflexo na dashboard
+- criação de risco e reflexo no mapa de riscos
+- exportação de plano individual em PDF e Excel
+- fluxo completo de recuperação de senha
 
-### Relacao com os testes de componente
+### Relação com os testes de componente
 
-Mesmo com a nova pasta de integracao, parte dos testes de componente ainda cobre integracao de fato, especialmente:
+Mesmo com a nova pasta de integração, parte dos testes de componente ainda cobre integração de fato, especialmente:
 
 - `backend/tests/component/usuarios/test_views.py`
 - `backend/tests/component/usuarios/test_importar_unidades_ufsm.py`
@@ -262,7 +262,7 @@ Mesmo com a nova pasta de integracao, parte dos testes de componente ainda cobre
 
 ## Como executar os testes
 
-Com o ambiente virtual ativo e as dependencias instaladas, a partir de `backend/`:
+Com o ambiente virtual ativo e as dependências instaladas, a partir de `backend/`:
 
 ```bash
 cd backend
@@ -275,7 +275,7 @@ Para cobertura:
 python -m pytest --cov=. --cov-report=term-missing
 ```
 
-Como a suite agora esta centralizada em `backend/tests/`, o `pytest` usa essa pasta como ponto principal de descoberta.
+Como a suite agora está centralizada em `backend/tests/`, o `pytest` usa essa pasta como ponto principal de descoberta.
 
 Para os testes do frontend, a partir de `frontend/`:
 
@@ -283,25 +283,25 @@ Para os testes do frontend, a partir de `frontend/`:
 npm run test:run
 ```
 
-## Automacao no GitHub Actions
+## Automação no GitHub Actions
 
-Os testes tambem sao executados pela workflow:
+Os testes também são executados pela workflow:
 
 ```text
 .github/workflows/ci.yml
 ```
 
-Essa automacao:
+Essa automação:
 
 - executa em `push`
 - executa em `pull_request`
 - sobe um PostgreSQL para testes
-- instala dependencias
+- instala dependências
 - aplica migrations
 - executa `pytest`
 - executa lint, testes e build do frontend
 
-## Observacoes finais
+## Observações finais
 
 - os testes de frontend ficam em `frontend/src/`, ao lado dos arquivos testados (`*.test.js` e `*.test.jsx`)
-- a estrutura fisica agora possui testes reais em `backend/tests/integration/` e esta pronta para crescer por fluxo
+- a estrutura física agora possui testes reais em `backend/tests/integration/` e está pronta para crescer por fluxo
