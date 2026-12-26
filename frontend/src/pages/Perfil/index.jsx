@@ -55,8 +55,8 @@ const Perfil = () => {
         console.error('Erro ao carregar dados:', err);
         showFeedback({
           type: 'error',
-          title: 'Perfil indisponivel',
-          message: 'Nao foi possivel carregar seus dados agora. Atualize a pagina para tentar novamente.',
+          title: 'Perfil indisponível',
+          message: 'Não foi possível carregar seus dados agora. Atualize a página para tentar novamente.',
         });
       }
     }
@@ -148,7 +148,7 @@ const Perfil = () => {
       showFeedback({
         type: 'success',
         title: 'Perfil atualizado',
-        message: 'Suas informacoes foram salvas com sucesso.',
+        message: 'Suas informações foram salvas com sucesso.',
       });
       updateUser(response.data.usuario);
       if (response.data.token) {

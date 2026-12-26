@@ -16,7 +16,7 @@ class Command(BaseCommand):
         parser.add_argument(
             "--desativar-legado",
             action="store_true",
-            help="Desativa setores legados que nao vierem da base oficial.",
+            help="Desativa setores legados que não vierem da base oficial.",
         )
 
     def handle(self, *args, **options):

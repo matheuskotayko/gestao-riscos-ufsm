@@ -46,7 +46,7 @@ const GestaoEquipe = () => {
       console.error('Erro ao carregar membros:', err);
       showFeedback({
         type: 'error',
-        title: 'Equipe indisponivel',
+        title: 'Equipe indisponível',
         message: getApiErrorMessage(err, 'gestao_equipe'),
       });
     } finally {
@@ -73,7 +73,7 @@ const GestaoEquipe = () => {
     } catch (err) {
       showFeedback({
         type: 'error',
-        title: 'Inclusao nao concluida',
+        title: 'Inclusão não concluída',
         message: getApiErrorMessage(err, 'gestao_equipe'),
       });
     }
@@ -96,7 +96,7 @@ const GestaoEquipe = () => {
     } catch (err) {
       showFeedback({
         type: 'error',
-        title: 'Remocao nao concluida',
+        title: 'Remoção não concluída',
         message: getApiErrorMessage(err, 'gestao_equipe'),
       });
     }
@@ -250,7 +250,7 @@ const GestaoEquipe = () => {
               ) : (
                 <div className="feedback-panel table-feedback">
                   <strong>Nenhum membro encontrado</strong>
-                  <span>Essa unidade ainda nao possui membros visiveis para o filtro atual.</span>
+                  <span>Essa unidade ainda não possui membros visíveis para o filtro atual.</span>
                 </div>
               )}
             </div>

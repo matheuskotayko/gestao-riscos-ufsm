@@ -16,7 +16,7 @@ def caminho_padrao_unidades():
 def importar_unidades_csv(setor_model, caminho_csv=None, desativar_legado=False):
     caminho = Path(caminho_csv) if caminho_csv else caminho_padrao_unidades()
     if not caminho.exists():
-        raise FileNotFoundError(f"Arquivo CSV nao encontrado em {caminho}")
+        raise FileNotFoundError(f"Arquivo CSV não encontrado em {caminho}")
 
     criados = 0
     atualizados = 0

@@ -40,12 +40,12 @@ const RecuperarSenha = () => {
       showFeedback({
         type: 'success',
         title: 'Verifique seu e-mail',
-        message: 'Se o e-mail estiver cadastrado, voce recebera um codigo de validacao.',
+        message: 'Se o e-mail estiver cadastrado, você receberá um código de validação.',
       });
     } catch (error) {
       showFeedback({
         type: 'error',
-        title: 'Envio nao concluido',
+        title: 'Envio não concluído',
         message: getApiErrorMessage(error, 'recuperar_enviar'),
       });
     } finally {
@@ -60,8 +60,8 @@ const RecuperarSenha = () => {
     if (codigoCompleto.length < 6) {
       showFeedback({
         type: 'warning',
-        title: 'Codigo incompleto',
-        message: 'Insira os 6 digitos do codigo para continuar.',
+        title: 'Código incompleto',
+        message: 'Insira os 6 dígitos do código para continuar.',
       });
       return;
     }
@@ -72,13 +72,13 @@ const RecuperarSenha = () => {
       setEtapa(3);
       showFeedback({
         type: 'success',
-        title: 'Codigo validado',
-        message: 'Agora voce ja pode definir sua nova senha.',
+        title: 'Código validado',
+        message: 'Agora você já pode definir sua nova senha.',
       });
     } catch (error) {
       showFeedback({
         type: 'error',
-        title: 'Validacao nao concluida',
+        title: 'Validação não concluída',
         message: getApiErrorMessage(error, 'recuperar_validar'),
       });
     } finally {
@@ -93,7 +93,7 @@ const RecuperarSenha = () => {
       showFeedback({
         type: 'warning',
         title: 'Senha divergente',
-        message: 'A confirmacao precisa ser igual a nova senha para continuar.',
+        message: 'A confirmação precisa ser igual à nova senha para continuar.',
       });
       return;
     }
@@ -109,13 +109,13 @@ const RecuperarSenha = () => {
       showFeedback({
         type: 'success',
         title: 'Senha atualizada',
-        message: 'Sua senha foi redefinida com sucesso. Voce sera redirecionado para o login.',
+        message: 'Sua senha foi redefinida com sucesso. Você será redirecionado para o login.',
       });
       setTimeout(() => navigate('/login'), 1200);
     } catch (error) {
       showFeedback({
         type: 'error',
-        title: 'Redefinicao nao concluida',
+        title: 'Redefinição não concluída',
         message: getApiErrorMessage(error, 'recuperar_redefinir'),
       });
     } finally {
@@ -152,12 +152,12 @@ const RecuperarSenha = () => {
       showFeedback({
         type: 'success',
         title: 'Verifique seu e-mail',
-        message: 'Se o e-mail estiver cadastrado, voce recebera um novo codigo.',
+        message: 'Se o e-mail estiver cadastrado, você receberá um novo código.',
       });
     } catch (error) {
       showFeedback({
         type: 'error',
-        title: 'Reenvio nao concluido',
+        title: 'Reenvio não concluído',
         message: getApiErrorMessage(error, 'recuperar_enviar'),
       });
     } finally {
@@ -174,14 +174,14 @@ const RecuperarSenha = () => {
       <main className={`recuperar-card ${etapa === 3 ? 'redefinir-layout' : ''}`}>
         <div className="recuperar-form-section">
           <header className="recuperar-header">
-            <h1 className="recuperar-title-main">Sistema de Gestao de Riscos</h1>
+            <h1 className="recuperar-title-main">Sistema de Gestão de Riscos</h1>
           </header>
 
           {etapa === 1 && (
             <>
               <h2 className="recuperar-subtitle-section">Recuperar Acesso</h2>
               <p className="recuperar-description">
-                Insira seu e-mail institucional para receber as instrucoes de recuperacao de senha.
+                Insira seu e-mail institucional para receber as instruções de recuperação de senha.
               </p>
               <form onSubmit={handleEnviarEmail}>
                 <div className="input-group">
@@ -216,7 +216,7 @@ const RecuperarSenha = () => {
               </div>
               <h2 className="recuperar-subtitle-section" style={{ textAlign: 'center', marginTop: 0 }}>Verificar Identidade</h2>
               <p className="recuperar-description" style={{ textAlign: 'center' }}>
-                Insira o codigo de 6 digitos enviado para o seu e-mail institucional.
+                Insira o código de 6 dígitos enviado para o seu e-mail institucional.
               </p>
               <form onSubmit={handleValidarCodigo}>
                 <div className="code-inputs-container">
@@ -238,11 +238,11 @@ const RecuperarSenha = () => {
                 <div className="resend-container">
                   <span className={`resend-link ${timer > 0 ? 'disabled' : ''}`} onClick={handleReenviar}>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 4 23 10 19 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
-                    {timer > 0 ? `Reenviar codigo em 00:${timer.toString().padStart(2, '0')}` : 'Reenviar codigo agora'}
+                    {timer > 0 ? `Reenviar código em 00:${timer.toString().padStart(2, '0')}` : 'Reenviar código agora'}
                   </span>
                 </div>
                 <button type="submit" className="recuperar-button" disabled={loading}>
-                  {loading ? 'Validando...' : <>Validar Codigo <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></>}
+                  {loading ? 'Validando...' : <>Validar Código <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></>}
                 </button>
               </form>
             </>
@@ -250,10 +250,10 @@ const RecuperarSenha = () => {
 
           {etapa === 3 && (
             <>
-              <p className="recuperar-title-small" style={{ textAlign: 'left', marginBottom: '8px' }}>SEGURANCA DA CONTA</p>
+              <p className="recuperar-title-small" style={{ textAlign: 'left', marginBottom: '8px' }}>SEGURANÇA DA CONTA</p>
               <h2 className="recuperar-subtitle-section" style={{ marginTop: 0, fontSize: '24px' }}>Escolha sua nova senha</h2>
               <p className="recuperar-description">
-                Para garantir a protecao dos seus dados, crie uma senha forte e unica para o sistema institucional.
+                Para garantir a proteção dos seus dados, crie uma senha forte e única para o sistema institucional.
               </p>
 
               <form onSubmit={handleRedefinirSenha}>
@@ -313,8 +313,8 @@ const RecuperarSenha = () => {
           <div className="recuperar-sidebar-info">
             <h3 className="sidebar-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '8px' }}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg> Requisitos de Senha</h3>
             <ul className="requirements-list">
-              <li className={novaSenha.length >= 8 ? 'met' : ''}>Minimo de 8 caracteres</li>
-              <li className={/\D/.test(novaSenha) ? 'met' : ''}>Nao pode ter apenas numeros</li>
+              <li className={novaSenha.length >= 8 ? 'met' : ''}>Mínimo de 8 caracteres</li>
+              <li className={/\D/.test(novaSenha) ? 'met' : ''}>Não pode ter apenas números</li>
             </ul>
 
             <div className="tips-box">
@@ -323,7 +323,7 @@ const RecuperarSenha = () => {
               </div>
               <div>
                 <strong>DICAS</strong>
-                <p>Evite datas de nascimento ou nomes obvios. Use uma senha forte.</p>
+                <p>Evite datas de nascimento ou nomes óbvios. Use uma senha forte.</p>
               </div>
             </div>
           </div>
@@ -331,7 +331,7 @@ const RecuperarSenha = () => {
       </main>
 
       <footer className="recuperar-footer-text">
-        Sistema institucional de gestao de riscos
+        Sistema institucional de gestão de riscos
       </footer>
     </div>
   );

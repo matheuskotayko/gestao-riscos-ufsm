@@ -104,7 +104,7 @@ const MapaRisco = () => {
       console.error('Erro ao carregar riscos para o mapa:', err);
       showFeedback({
         type: 'error',
-        title: 'Mapa indisponivel',
+        title: 'Mapa indisponível',
         message: getApiErrorMessage(err, 'mapa_risco'),
       });
     }

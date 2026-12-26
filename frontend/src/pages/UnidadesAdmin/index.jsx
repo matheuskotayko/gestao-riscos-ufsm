@@ -66,7 +66,7 @@ const UnidadesAdmin = () => {
         const message = getApiErrorMessage(err, 'unidades_admin');
         showFeedback({
           type: 'error',
-          title: 'Unidades indisponiveis',
+          title: 'Unidades indisponíveis',
           message,
         });
       } finally {
@@ -164,7 +164,7 @@ const UnidadesAdmin = () => {
             <span>unidades nesta página atual</span>
           </div>
           <div className="unidades-summary-card">
-            <span className="summary-kicker">VISUALIZACAO</span>
+            <span className="summary-kicker">VISUALIZAÇÃO</span>
             <strong>{String(totalResultados).padStart(4, '0')}</strong>
             <span>resultados totais no filtro atual</span>
           </div>
@@ -174,7 +174,7 @@ const UnidadesAdmin = () => {
           <div className="unidades-panel-header">
             <div>
               <h2>Estrutura institucional completa</h2>
-              <p>Visao administrativa das unidades oficiais da UFSM com centro, tipo e exibicao completa.</p>
+              <p>Visão administrativa das unidades oficiais da UFSM com centro, tipo e exibição completa.</p>
             </div>
             <div className="unidades-search">
               <input
@@ -237,7 +237,7 @@ const UnidadesAdmin = () => {
             {loading ? (
               <div className="feedback-panel">
                 <strong>Carregando unidades oficiais</strong>
-                <span>Buscando a estrutura institucional da UFSM para exibicao administrativa.</span>
+                <span>Buscando a estrutura institucional da UFSM para exibição administrativa.</span>
               </div>
             ) : unidades.length === 0 ? (
               <div className="feedback-panel">
@@ -249,18 +249,18 @@ const UnidadesAdmin = () => {
                 <table className="unidades-table">
                   <thead>
                     <tr>
-                      <th>Exibicao comum</th>
+                      <th>Exibição comum</th>
                       <th>Centro</th>
                       <th>Tipo</th>
-                      <th>Acoes</th>
+                      <th>Ações</th>
                     </tr>
                   </thead>
                   <tbody>
                     {unidades.map((unidade) => (
                       <tr key={unidade.id} className={unidade.ativo ? '' : 'unidade-inativa'}>
                         <td>{unidade.label_curto}</td>
-                        <td>{unidade.nome_centro || 'Nao informado'}</td>
-                        <td>{unidade.tipo_unidade || 'Nao informado'}</td>
+                        <td>{unidade.nome_centro || 'Não informado'}</td>
+                        <td>{unidade.tipo_unidade || 'Não informado'}</td>
                         <td className="acoes-cell-unidade">
                           <button
                             type="button"
@@ -298,7 +298,7 @@ const UnidadesAdmin = () => {
 
                 <div className="unidades-pagination">
                   <span>
-                    Pagina {paginaAtual} de {totalPaginas}
+                    Página {paginaAtual} de {totalPaginas}
                   </span>
                   <div className="unidades-pagination-actions">
                     <button
@@ -313,7 +313,7 @@ const UnidadesAdmin = () => {
                       onClick={() => setPaginaAtual((pagina) => Math.min(totalPaginas, pagina + 1))}
                       disabled={paginaAtual >= totalPaginas}
                     >
-                      Proxima
+                      Próxima
                     </button>
                   </div>
                 </div>

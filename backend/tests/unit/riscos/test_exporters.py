@@ -60,8 +60,8 @@ class TestExportadores:
         linhas = {planilha[f"A{i}"].value: planilha[f"B{i}"].value for i in range(2, planilha.max_row + 1)}
 
         assert linhas["Tipo de resposta"] == "-"
-        assert linhas["Responsavel"] == "-"
-        assert linhas["Status da acao"] == "-"
+        assert linhas["Responsável"] == "-"
+        assert linhas["Status da ação"] == "-"
 
     def test_exporta_plano_individual_pdf(self, risco_com_plano):
         # o pdf individual deve retornar um arquivo pdf valido

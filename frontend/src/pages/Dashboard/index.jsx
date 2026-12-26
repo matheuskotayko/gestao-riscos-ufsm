@@ -286,7 +286,7 @@ const Dashboard = () => {
       console.error('Erro ao carregar dados do dashboard:', err);
       showFeedback({
         type: 'error',
-        title: 'Dashboard indisponivel',
+        title: 'Dashboard indisponível',
         message: getApiErrorMessage(err, 'dashboard'),
       });
     } finally {

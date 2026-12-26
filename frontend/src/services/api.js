@@ -16,7 +16,7 @@ const PUBLIC_EXACT_ENDPOINTS = [
   '/usuarios/setores',
 ];
 
-// Evita enviar token expirado/invalido em rotas publicas.
+// Evita enviar token expirado/inválido em rotas públicas.
 api.interceptors.request.use((config) => {
   const requestPath = config.url || '';
   const isPublicEndpoint =
