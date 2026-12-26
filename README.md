@@ -1,41 +1,57 @@
-![Preview do Sistema](images/image.png)
+![Dashboard do sistema com planos de risco cadastrados](images/image.png)
 
 # Gestão de Risco UFSM
 
+> Sistema web em que gestores da **Universidade Federal de Santa Maria** registram os riscos da sua unidade, definem como tratá-los e acompanham a execução, enquanto a administração enxerga toda a instituição em um só painel. Em uso pela UFSM.
+
 [![CI](https://github.com/matheuskotayko/gestao-riscos-ufsm/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/matheuskotayko/gestao-riscos-ufsm/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12-blue)
-![Django](https://img.shields.io/badge/Django-5.2-092E20)
-![React](https://img.shields.io/badge/React-18-61DAFB)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1)
+[![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12-blue)](backend/requirements.txt)
+[![Django](https://img.shields.io/badge/Django-5.2-092E20)](backend/requirements.txt)
+[![React](https://img.shields.io/badge/React-18-61DAFB)](frontend/package.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Sistema web para gestão e monitoramento de riscos institucionais, atualmente em uso pela **UFSM (Universidade Federal de Santa Maria)**. Permite que gestores de cada setor/unidade cadastrem riscos, avaliem probabilidade e impacto (inerente e residual), definam planos de ação de resposta e acompanhem sua execução ao longo do tempo, enquanto a administração central tem visão consolidada via dashboard, mapa de calor por unidade e exportação de relatórios.
+**[Documentação completa](https://matheuskotayko.github.io/gestao-riscos-ufsm/)** · [Como rodar](#como-rodar) · [Arquitetura](#como-funciona)
 
-Stack: backend em Django REST Framework, frontend em React (Vite) e banco de dados PostgreSQL, com todo o ambiente orquestrado via Docker Compose.
+## Por que existe
 
-Documentação completa: [matheuskotayko.github.io/gestao-riscos-ufsm](https://matheuskotayko.github.io/gestao-riscos-ufsm/)
-
-## Sumário
-
-* [Funcionalidades](#funcionalidades)
-* [Rodar via Docker Compose](#rodar-via-docker-compose)
-* [Fluxo esperado](#fluxo-esperado)
-* [Participantes](#participantes)
-* [Licença](#licença)
+- **Compara o risco antes e depois do controle.** Cada risco tem um nível inerente e um residual (probabilidade × impacto, de 1 a 5), calculados pelo backend.
+- **Todo risco pode virar ação.** O plano define resposta, responsável, prazo e progresso, e os monitoramentos registram o que aconteceu depois.
+- **Cada unidade cuida do que é seu.** Todos os gestores consultam os riscos, mas a API só aceita alterações de quem está vinculado à unidade.
+- **Parte da estrutura real da universidade.** As unidades vêm da base oficial da UFSM, e os riscos se ligam aos objetivos do Plano de Desenvolvimento Institucional (PDI).
 
 ## Funcionalidades
 
-- **Cadastro e gestão de riscos**: evento, causa, consequência, controles atuais e categoria (Operacional, Estratégico, Integridade, Imagem, Financeiro).
-- **Matriz de risco 5x5**: probabilidade x impacto calculados automaticamente, com nível inerente e nível residual (pós-mitigação).
-- **Planos de ação**: resposta ao risco, status de execução e histórico de alterações por plano.
-- **Monitoramento periódico** dos riscos cadastrados, vinculado ao plano de ação.
-- **Dashboard e analytics**: estatísticas agregadas e mapa de calor de risco por setor/unidade.
-- **Exportação**: relatório gerencial e planilhas em Excel, e ficha individual de risco em PDF.
-- **Controle de acesso por setor**: administrador, gestor e gestor administrativo, com autenticação via SIAPE.
+| Área | O que faz |
+|---|---|
+| Planos de risco | Cadastro, edição, duplicação, busca, filtros e histórico de alterações |
+| Tratamento | Ações para mitigar, evitar, transferir ou aceitar o risco, com alerta de prazo |
+| Monitoramento | Registro de resultados, análise crítica e próximas ações |
+| Dashboard | Totais, riscos críticos e tratamentos ativos, com filtro por unidade e período |
+| Mapa de riscos | Matriz 5×5 e unidades com maior pontuação |
+| Exportação | Lista em Excel, plano individual em Excel ou PDF e relatório gerencial em PDF |
 
-## Rodar via Docker Compose
+### Perfis de acesso
 
-Forma mais rápida de subir o sistema completo (banco, backend e frontend), útil para demonstrações. Requer apenas Docker com suporte a Compose.
+| Perfil | Pode |
+|---|---|
+| **Gestor** | Consultar todos os riscos e gerenciar os das unidades a que está vinculado |
+| **Gestor administrador** | O mesmo que o gestor, mais adicionar e remover membros da própria unidade |
+| **Administrador** | Gerenciar usuários e unidades e ver o painel geral |
+
+## Como funciona
+
+```text
+Navegador ──> React + Vite ──/api──> Django REST Framework ──> PostgreSQL
+                                          │
+                                          ├──> Excel (openpyxl)
+                                          └──> PDF (ReportLab)
+```
+
+O login usa a matrícula SIAPE e devolve um token, enviado pelo frontend nas chamadas seguintes. Regras de permissão e cálculo de risco ficam no backend. Mais detalhes em [Arquitetura](docs/arquitetura.md).
+
+## Como rodar
+
+Requer Docker com suporte a Compose e as portas 5173, 8000 e 5433 livres.
 
 ```bash
 git clone https://github.com/matheuskotayko/gestao-riscos-ufsm.git
@@ -43,28 +59,67 @@ cd gestao-riscos-ufsm
 docker compose up --build
 ```
 
-- Frontend: `http://localhost:5173/`
-- Backend/API: `http://localhost:8000/`
+Acesse `http://localhost:5173` e entre com um dos usuários de demonstração. A senha de todos é `12345678`.
 
-A cada `docker compose up`, o backend aplica as migrations e roda o `seed_apresentacao`, recriando os dados de demonstração do zero (credenciais em [docs/instalacao.md](docs/instalacao.md#7-popular-dados-de-apresentação-opcional)). Isso é proposital: qualquer alteração feita durante uma simulação é descartada no próximo `up`.
+| Perfil | SIAPE |
+|---|---|
+| Administrador | `9108567` |
+| Gestor administrador | `6047192` |
 
-> **Atenção:** os dados e senhas gerados pelo `seed_apresentacao` são exclusivos para demonstração/desenvolvimento. Não usar em ambiente de produção.
+> **Atenção:** este ambiente é só para demonstração. A cada `docker compose up`, os usuários e riscos são **apagados** e recriados com dados fictícios. Não use este Compose, nem essas credenciais, em produção.
 
-Para encerrar:
+Para encerrar, rode `docker compose down`. Para rodar o backend e o frontend sem Docker, siga o [guia de instalação](docs/instalacao.md).
 
-```bash
-docker compose down
+## Configuração
+
+O backend lê as variáveis do ambiente ou de um `.env` na raiz. O modelo está em [.env.example](.env.example).
+
+| Variável | Padrão | Uso |
+|---|---|---|
+| `SECRET_KEY` | chave de desenvolvimento | Chave do Django. **Troque em produção** |
+| `DEBUG` | `True` | Use `False` em produção |
+| `ALLOWED_HOSTS` | `*` | Domínios aceitos, separados por vírgula |
+| `CORS_ALLOW_ALL_ORIGINS` | `True` | Use `False` em produção |
+| `DATABASE_NAME`, `DATABASE_USER`, `DATABASE_PASSWORD`, `DATABASE_HOST`, `DATABASE_PORT` | PostgreSQL local | Conexão com o banco |
+| `EMAIL_BACKEND`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | e-mail impresso no terminal | Envio do código de recuperação de senha |
+
+## Estrutura
+
+```text
+backend/
+  gestao_risco/   configurações e rotas principais
+  usuarios/       autenticação, perfis, unidades e equipes
+  riscos/         riscos, ações, monitoramentos, análises e exportações
+  tests/          testes unitários, de componente e de integração
+frontend/src/
+  pages/          telas
+  components/     componentes compartilhados
+  context/        sessão, tema e avisos
+docs/             documentação publicada com MkDocs
 ```
 
-Para rodar sem Docker (backend e frontend locais, com reload), veja [docs/instalacao.md](docs/instalacao.md).
+## Testes
 
-## Fluxo esperado
+A CI roda lint e testes do backend e do frontend a cada push na `main`. Com o [ambiente local](docs/instalacao.md) pronto:
 
-1. O backend ficará disponível em `http://localhost:8000/`.
-2. O frontend ficará disponível em `http://localhost:5173/`.
-3. O banco PostgreSQL subirá pelo Docker em `localhost:5433`.
-4. O cadastro de usuários consumirá as unidades/departamentos disponíveis pelo endpoint público `/api/usuarios/setores/`.
-5. As principais rotas de autenticação e gestão de riscos ficarão expostas sob `/api/usuarios/` e `/api/riscos/`.
+```bash
+# em backend/
+python -m pytest
+python -m ruff check .
+```
+
+```bash
+# em frontend/
+npm run lint
+npm run test:run
+npm run build
+```
+
+## Documentação
+
+- **Uso:** [instalação](docs/instalacao.md) e [casos de uso](docs/exemplos-casos-de-uso.md)
+- **Desenvolvimento:** [arquitetura](docs/arquitetura.md), [API](docs/api.md), [banco de dados](docs/banco-de-dados.md), [frontend](docs/frontend.md) e [testes](docs/testes.md)
+- **Design:** [protótipo e telas](docs/design-prototipo.md)
 
 ## Participantes
 
@@ -75,4 +130,4 @@ Para rodar sem Docker (backend e frontend locais, com reload), veja [docs/instal
 
 ## Licença
 
-Distribuído sob a licença MIT. Veja [LICENSE](LICENSE) para o texto completo.
+MIT. Veja [LICENSE](LICENSE).
