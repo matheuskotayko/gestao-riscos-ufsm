@@ -1,9 +1,12 @@
-.venv/
-venv/
-__pycache__/
-*.pyc
-.git/
-.env
-staticfiles/
-frontend/node_modules/
-frontend/dist/
+# Só o backend e o entrypoint entram na imagem
+*
+!backend/
+!docker-entrypoint.sh
+
+backend/tests/
+**/.env
+**/.venv/
+**/__pycache__/
+**/.pytest_cache/
+**/.ruff_cache/
+**/.coverage
