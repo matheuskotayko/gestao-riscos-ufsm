@@ -55,15 +55,10 @@
   margin-bottom: 24px;
 }
 
-.donut-chart-placeholder {
+.donut-chart {
   width: 160px;
   height: 160px;
   border-radius: 50%;
-  background: conic-gradient(
-    #003366 0% 40%, 
-    #1a4b8c 40% 70%, 
-    #7ba7d7 70% 100%
-  );
   display: flex;
   align-items: center;
   justify-content: center;
@@ -121,11 +116,6 @@
   border-radius: 50%;
 }
 
-.color-0 { background-color: #003366; }
-.color-1 { background-color: #1a4b8c; }
-.color-2 { background-color: #4a7ab5; }
-.color-3 { background-color: #7ba7d7; }
-.color-4 { background-color: #a0c4e8; }
 
 .dist-name {
   font-size: 13px;
@@ -855,7 +845,7 @@
     margin-bottom: 18px;
   }
 
-  .donut-chart-placeholder {
+  .donut-chart {
     width: 132px;
     height: 132px;
   }

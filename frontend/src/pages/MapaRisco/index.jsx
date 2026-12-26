@@ -6,7 +6,7 @@ import { useFeedback } from '../../context/FeedbackContext';
 import api from '../../services/api';
 import { getApiErrorMessage } from '../../utils/getApiErrorMessage';
 import { getSetorLabel } from '../../utils/unidades';
-import { CATEGORY_ORDER } from '../../utils/categorias';
+import { CATEGORY_COLORS, CATEGORY_ORDER, gradienteCategorias } from '../../utils/categorias';
 import './styles.css';
 
 const MapaRisco = () => {
@@ -281,10 +281,10 @@ const MapaRisco = () => {
                 </div>
 
                 <div className="matrix-grid">
-                  {[5, 4, 3, 2, 1].map((imp) => (
-                    <div key={imp} className="matrix-row">
-                      {[1, 2, 3, 4, 5].map((prob) => (
-                        <React.Fragment key={`${imp}-${prob}`}>
+                  {[5, 4, 3, 2, 1].map((prob) => (
+                    <div key={prob} className="matrix-row">
+                      {[1, 2, 3, 4, 5].map((imp) => (
+                        <React.Fragment key={`${prob}-${imp}`}>
                           {renderCell(prob, imp)}
                         </React.Fragment>
                       ))}
@@ -347,7 +347,10 @@ const MapaRisco = () => {
               <h3>Distribuição por Categoria</h3>
 
               <div className="chart-container">
-                <div className="donut-chart-placeholder">
+                <div
+                  className="donut-chart"
+                  style={{ background: gradienteCategorias(categoryStats.map((stat) => stat.count)) }}
+                >
                   <div className="donut-center">
                     <span className="donut-total">{analytics.total_riscos}</span>
                     <span className="donut-label">TOTAL</span>
@@ -359,7 +362,7 @@ const MapaRisco = () => {
                 {categoryStats.map((stat, idx) => (
                   <div key={stat.name} className="dist-item">
                     <div className="dist-info">
-                      <span className={`dist-dot color-${idx}`}></span>
+                      <span className="dist-dot" style={{ backgroundColor: CATEGORY_COLORS[idx] }}></span>
                       <span className="dist-name">{stat.name}</span>
                     </div>
                     <span className="dist-value">{stat.count}</span>
