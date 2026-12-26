@@ -203,11 +203,7 @@ class UnidadeOrganizacionalViewSet(viewsets.ReadOnlyModelViewSet):
                 {'erro': 'Apenas administradores podem editar unidades.'},
                 status=status.HTTP_403_FORBIDDEN,
             )
-        try:
-            unidade = UnidadeOrganizacional.objects.get(pk=kwargs.get('pk'))
-        except UnidadeOrganizacional.DoesNotExist:
-            return Response({'erro': 'Unidade não encontrada.'}, status=status.HTTP_404_NOT_FOUND)
-
+        unidade = generics.get_object_or_404(UnidadeOrganizacional, pk=kwargs.get('pk'))
         serializador = UnidadeOrganizacionalSerializer(unidade, data=request.data, partial=True)
         serializador.is_valid(raise_exception=True)
         serializador.save()
@@ -221,11 +217,7 @@ class UnidadeOrganizacionalViewSet(viewsets.ReadOnlyModelViewSet):
                 {'erro': 'Apenas administradores podem desativar unidades.'},
                 status=status.HTTP_403_FORBIDDEN,
             )
-        try:
-            unidade = UnidadeOrganizacional.objects.get(pk=pk)
-        except UnidadeOrganizacional.DoesNotExist:
-            return Response({'erro': 'Unidade não encontrada.'}, status=status.HTTP_404_NOT_FOUND)
-
+        unidade = generics.get_object_or_404(UnidadeOrganizacional, pk=pk)
         unidade.ativo = not unidade.ativo
         unidade.save(update_fields=['ativo'])
         estado = 'reativada' if unidade.ativo else 'desativada'
@@ -241,6 +233,8 @@ class UnidadeOrganizacionalViewSet(viewsets.ReadOnlyModelViewSet):
             )
 
         base_qs = self.get_queryset()
+        if request.query_params.get('incluir_inativas') == 'true':
+            base_qs = UnidadeOrganizacional.objects.all()
         queryset = base_qs.order_by("sigla_centro", "tipo_unidade", "nome")
         termo = request.query_params.get("search", "").strip()
         centro = request.query_params.get("centro", "").strip()
@@ -306,12 +300,10 @@ class UnidadeOrganizacionalViewSet(viewsets.ReadOnlyModelViewSet):
             usuario = Usuario.objects.get(id=usuario_id)
             if setor in usuario.setores.all():
                 usuario.setores.remove(setor)
-                if not usuario.setores.exists():
-                    usuario.sem_equipe_desde = timezone.now()
-                    usuario.save(update_fields=['sem_equipe_desde'])
+                usuario.atualizar_prazo_sem_equipe()
                 return Response({'mensagem': 'Membro removido da equipe com sucesso.'})
             return Response({'erro': 'Usuário não pertence a esta unidade.'}, status=status.HTTP_400_BAD_REQUEST)
-        except Usuario.DoesNotExist:
+        except (Usuario.DoesNotExist, ValueError, TypeError):
             return Response({'erro': 'Usuário não encontrado.'}, status=status.HTTP_404_NOT_FOUND)
 
     @action(detail=True, methods=['post'], permission_classes=[IsAuthenticated])
@@ -334,9 +326,7 @@ class UnidadeOrganizacionalViewSet(viewsets.ReadOnlyModelViewSet):
                 return Response({'erro': 'Este usuário já faz parte desta unidade.'}, status=status.HTTP_400_BAD_REQUEST)
 
             usuario.setores.add(setor)
-            if usuario.sem_equipe_desde is not None:
-                usuario.sem_equipe_desde = None
-                usuario.save(update_fields=['sem_equipe_desde'])
+            usuario.atualizar_prazo_sem_equipe()
             return Response({
                 'mensagem': 'Membro adicionado com sucesso!',
                 'usuario': UsuarioSerializer(usuario).data

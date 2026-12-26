@@ -93,7 +93,7 @@ class AdminEditarUsuarioSerializer(serializers.ModelSerializer):
             setattr(instance, attr, value)
         if setores is not None:
             instance.setores.set(setores)
-        instance.save()
+            instance.atualizar_prazo_sem_equipe()
         return instance
 
 

@@ -17,6 +17,7 @@ const UnidadesAdmin = () => {
   const [busca, setBusca] = useState('');
   const [centroSelecionado, setCentroSelecionado] = useState('');
   const [tipoSelecionado, setTipoSelecionado] = useState('');
+  const [incluirInativas, setIncluirInativas] = useState(false);
   const [paginaAtual, setPaginaAtual] = useState(1);
   const [totalPaginas, setTotalPaginas] = useState(1);
   const [totalResultados, setTotalResultados] = useState(0);
@@ -51,6 +52,7 @@ const UnidadesAdmin = () => {
             search: busca,
             centro: centroSelecionado,
             tipo: tipoSelecionado,
+            incluir_inativas: incluirInativas,
             page: paginaAtual,
             page_size: pageSize,
           },
@@ -73,11 +75,11 @@ const UnidadesAdmin = () => {
     }
 
     carregarUnidades();
-  }, [busca, centroSelecionado, navigate, paginaAtual, tipoSelecionado, safeUser.is_superuser]);
+  }, [busca, centroSelecionado, incluirInativas, navigate, paginaAtual, tipoSelecionado, safeUser.is_superuser]);
 
   useEffect(() => {
     setPaginaAtual(1);
-  }, [busca, centroSelecionado, tipoSelecionado]);
+  }, [busca, centroSelecionado, incluirInativas, tipoSelecionado]);
 
   const abrirModalEditar = (unidade) => {
     setUnidadeEditando(unidade);
@@ -113,14 +115,15 @@ const UnidadesAdmin = () => {
     }
   };
 
-  const handleDesativar = async (unidade) => {
-    if (!window.confirm(`Deseja desativar a unidade "${unidade.label_curto}"?`)) return;
+  const handleAlternarAtivo = async (unidade) => {
+    if (unidade.ativo && !window.confirm(`Deseja desativar a unidade "${unidade.label_curto}"?`)) return;
     try {
       const res = await api.post(`/usuarios/setores/${unidade.id}/desativar/`);
-      if (!res.data.ativo) {
-        setUnidades((prev) => prev.filter((u) => u.id !== unidade.id));
-      }
-      showFeedback({ type: 'success', title: 'Unidade desativada', message: res.data.mensagem });
+      const { ativo, mensagem } = res.data;
+      setUnidades((prev) => prev
+        .map((u) => (u.id === unidade.id ? { ...u, ativo } : u))
+        .filter((u) => u.ativo || incluirInativas));
+      showFeedback({ type: 'success', title: 'Unidade atualizada', message: mensagem });
     } catch (err) {
       showFeedback({ type: 'error', title: 'Erro', message: getApiErrorMessage(err, 'unidades_admin') });
     }
@@ -206,6 +209,14 @@ const UnidadesAdmin = () => {
                 ))}
               </select>
             </div>
+            <label className="unidades-inativas-toggle">
+              <input
+                type="checkbox"
+                checked={incluirInativas}
+                onChange={(e) => setIncluirInativas(e.target.checked)}
+              />
+              Mostrar desativadas
+            </label>
             <button
               type="button"
               className="unidades-clear-button"
@@ -213,6 +224,7 @@ const UnidadesAdmin = () => {
                 setBusca('');
                 setCentroSelecionado('');
                 setTipoSelecionado('');
+                setIncluirInativas(false);
               }}
             >
               Limpar filtros
@@ -245,7 +257,7 @@ const UnidadesAdmin = () => {
                   </thead>
                   <tbody>
                     {unidades.map((unidade) => (
-                      <tr key={unidade.id}>
+                      <tr key={unidade.id} className={unidade.ativo ? '' : 'unidade-inativa'}>
                         <td>{unidade.label_curto}</td>
                         <td>{unidade.nome_centro || 'Nao informado'}</td>
                         <td>{unidade.tipo_unidade || 'Nao informado'}</td>
@@ -263,13 +275,19 @@ const UnidadesAdmin = () => {
                           </button>
                           <button
                             type="button"
-                            className="btn-acao-unidade desativar"
-                            onClick={() => handleDesativar(unidade)}
-                            title="Desativar unidade"
+                            className={`btn-acao-unidade ${unidade.ativo ? 'desativar' : 'reativar'}`}
+                            onClick={() => handleAlternarAtivo(unidade)}
+                            title={unidade.ativo ? 'Desativar unidade' : 'Reativar unidade'}
                           >
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                              <circle cx="12" cy="12" r="10"></circle>
-                              <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+                              {unidade.ativo ? (
+                                <>
+                                  <circle cx="12" cy="12" r="10"></circle>
+                                  <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+                                </>
+                              ) : (
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                              )}
                             </svg>
                           </button>
                         </td>

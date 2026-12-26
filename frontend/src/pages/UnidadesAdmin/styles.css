@@ -282,6 +282,29 @@
   color: #c62828;
 }
 
+.btn-acao-unidade.reativar {
+  background: #e6f4ea;
+  color: #1e6b2e;
+}
+
+.unidade-inativa td {
+  opacity: 0.55;
+}
+
+.unidade-inativa .acoes-cell-unidade {
+  opacity: 1;
+}
+
+.unidades-inativas-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 0;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
 /* Modal de edição de unidade */
 .modal-overlay {
   position: fixed;
@@ -370,6 +393,11 @@
 [data-theme="dark"] .btn-acao-unidade.editar {
   background: rgba(0, 52, 112, 0.35);
   color: #7baee8;
+}
+
+[data-theme="dark"] .btn-acao-unidade.reativar {
+  background: rgba(30, 107, 46, 0.3);
+  color: #86d49a;
 }
 
 [data-theme="dark"] .btn-acao-unidade.desativar {

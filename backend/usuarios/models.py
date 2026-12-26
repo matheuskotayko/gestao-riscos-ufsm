@@ -160,6 +160,14 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
         self.ativo = False
         self.save(update_fields=['ativo'])
 
+    def atualizar_prazo_sem_equipe(self):
+        """Inicia ou encerra a contagem para o bloqueio, conforme os setores atuais."""
+        if self.setores.exists():
+            self.sem_equipe_desde = None
+        elif self.sem_equipe_desde is None:
+            self.sem_equipe_desde = timezone.now()
+        self.save(update_fields=['sem_equipe_desde'])
+
     def __str__(self):
         return f"{self.siape} - {self.nome}"
 
