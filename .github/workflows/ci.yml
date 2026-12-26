@@ -79,7 +79,7 @@ jobs:
 
       - name: Instala dependências do frontend
         working-directory: frontend
-        run: npm install --prefer-offline
+        run: npm ci
 
       - name: Executa linter do frontend
         working-directory: frontend
