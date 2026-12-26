@@ -1,4 +1,4 @@
-![Dashboard do sistema com planos de risco cadastrados](images/image.png)
+![Dashboard do sistema com planos de risco cadastrados](images/portfolio/1-dashboard.png)
 
 # Gestão de Risco UFSM
 
