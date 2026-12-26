@@ -38,6 +38,7 @@ class RiscoSerializer(serializers.ModelSerializer):
     objetivo_detalhes = ObjetivoPDISerializer(source='objetivo', read_only=True)
     macroprocesso_detalhes = MacroprocessoSerializer(source='macroprocesso', read_only=True)
     periodo_acao = serializers.SerializerMethodField()
+    status_tratamento = serializers.SerializerMethodField()
     possui_plano_acao = serializers.SerializerMethodField()
     possui_monitoramento = serializers.SerializerMethodField()
 
@@ -49,7 +50,7 @@ class RiscoSerializer(serializers.ModelSerializer):
             'causa', 'consequencia', 'controles_atuais', 'eficacia_controle',
             'probabilidade', 'impacto', 'nivel_risco', 'prob_residual',
             'imp_residual', 'nivel_residual',
-            'periodo_acao', 'possui_plano_acao', 'possui_monitoramento',
+            'periodo_acao', 'status_tratamento', 'possui_plano_acao', 'possui_monitoramento',
         ]
 
     def get_periodo_acao(self, obj):
@@ -60,6 +61,10 @@ class RiscoSerializer(serializers.ModelSerializer):
             "data_inicio": acao.data_inicio.isoformat(),
             "data_fim": acao.data_fim.isoformat(),
         }
+
+    def get_status_tratamento(self, obj):
+        acao = next(iter(obj.planos_acao.all()), None)
+        return acao.status if acao else None
 
     def get_possui_plano_acao(self, obj):
         return any(True for _ in obj.planos_acao.all())
@@ -80,10 +85,19 @@ class RiscoSerializer(serializers.ModelSerializer):
 
 class PlanoAcaoSerializer(serializers.ModelSerializer):
     risco = serializers.SlugRelatedField(slug_field='uuid', queryset=Risco.objects.all())
+    progresso = serializers.IntegerField(min_value=0, max_value=100, required=False)
 
     class Meta:
         model = PlanoAcao
         fields = '__all__'
+
+    def validate(self, data):
+        if 'data_inicio' in data or 'data_fim' in data:
+            inicio = data.get('data_inicio') or self.instance.data_inicio
+            fim = data.get('data_fim') or self.instance.data_fim
+            if fim < inicio:
+                raise ValidationError({'data_fim': "A data final não pode ser anterior à data de início."})
+        return data
 
 class MonitoramentoSerializer(serializers.ModelSerializer):
     risco = serializers.SlugRelatedField(slug_field='uuid', queryset=Risco.objects.all())

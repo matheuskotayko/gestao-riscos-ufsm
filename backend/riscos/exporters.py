@@ -4,6 +4,7 @@ from xml.sax.saxutils import escape
 
 from django.http import HttpResponse
 from openpyxl import Workbook
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 from reportlab.lib import colors
@@ -35,6 +36,14 @@ def _resposta_arquivo(conteudo, content_type, filename):
     response = HttpResponse(conteudo, content_type=content_type)
     response["Content-Disposition"] = f'attachment; filename="{filename}"'
     return response
+
+
+def _adicionar_linha(ws, valores):
+    """Grava textos dos usuários sem caracteres inválidos e sem virar fórmula do Excel."""
+    ws.append([ILLEGAL_CHARACTERS_RE.sub("", v) if isinstance(v, str) else v for v in valores])
+    for cell in ws[ws.max_row]:
+        if cell.data_type == "f":
+            cell.data_type = "s"
 
 
 def _configurar_planilha(ws):
@@ -92,7 +101,7 @@ def exportar_riscos_excel(riscos):
     for risco in riscos:
         plano_acao = _primeiro_plano_acao(risco)
         desafio = risco.objetivo.desafio
-        ws.append([
+        _adicionar_linha(ws, [
             risco.id,
             risco.setor.label_curto,
             risco.categoria,
@@ -160,7 +169,7 @@ def exportar_risco_excel(risco):
 
     ws.append(["Campo", "Valor"])
     for linha in dados:
-        ws.append(linha)
+        _adicionar_linha(ws, linha)
 
     _configurar_planilha(ws)
     ws.column_dimensions["A"].width = 28
@@ -330,6 +339,7 @@ def exportar_risco_pdf(risco):
     tabela = Table(
         [[Paragraph(f"<b>{campo}</b>", styles["BodyText"]), _paragrafo(valor, styles["BodyText"])] for campo, valor in dados],
         colWidths=[130, 360],
+        splitInRow=1,  # permite que um texto longo continue na página seguinte
     )
     tabela.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#EEF4FB")),

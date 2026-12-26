@@ -2,7 +2,7 @@ from collections import defaultdict
 from datetime import date
 
 from django.db.models import Q
-from rest_framework import permissions, status, viewsets
+from rest_framework import permissions, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
@@ -64,6 +64,17 @@ def _exigir_vinculo(usuario, setor):
         raise PermissionDenied({'erro': 'Você não está vinculado ao setor deste risco.'})
 
 
+def _parametro(request, nome, campo):
+    """Lê um filtro opcional da URL; valor inválido vira erro 400 em vez de 500."""
+    valor = request.query_params.get(nome)
+    if not valor:
+        return None
+    try:
+        return campo.run_validation(valor)
+    except serializers.ValidationError as erro:
+        raise serializers.ValidationError({nome: erro.detail}) from erro
+
+
 class RiscoViewSet(viewsets.ModelViewSet):
     queryset = Risco.objects.all()
     serializer_class = RiscoSerializer
@@ -91,11 +102,11 @@ class RiscoViewSet(viewsets.ModelViewSet):
             "macroprocesso",
         ).prefetch_related("planos_acao", "monitoramentos")
 
-        setor_id = self.request.query_params.get('setor')
+        setor_id = _parametro(self.request, 'setor', serializers.IntegerField())
         categoria = self.request.query_params.get('categoria')
         search = self.request.query_params.get('search')
-        data_inicio = self.request.query_params.get('data_inicio')
-        data_fim = self.request.query_params.get('data_fim')
+        data_inicio = _parametro(self.request, 'data_inicio', serializers.DateField())
+        data_fim = _parametro(self.request, 'data_fim', serializers.DateField())
         ordenacao = self.request.query_params.get('ordenacao', 'desc')
 
         if setor_id:
@@ -341,14 +352,9 @@ class RiscoViewSet(viewsets.ModelViewSet):
             "status_tratamentos": analytics["status_tratamentos"],
         })
 
-    def create(self, request, *args, **kwargs):
-        id_setor = request.data.get('setor')
-        if not request.user.setores.filter(id=id_setor).exists():
-            return Response(
-                {"erro": "Você só pode criar riscos para setores aos quais está vinculado."},
-                status=status.HTTP_403_FORBIDDEN
-            )
-        return super().create(request, *args, **kwargs)
+    def perform_create(self, serializer):
+        _exigir_vinculo(self.request.user, serializer.validated_data['setor'])
+        super().perform_create(serializer)
 
     def perform_update(self, serializer):
         _exigir_vinculo(
@@ -442,7 +448,7 @@ class PlanoAcaoViewSet(viewsets.ModelViewSet):
             else PlanoAcao.objects
         )
         queryset = manager.select_related("risco", "risco__setor").all()
-        risco_uuid = self.request.query_params.get("risco")
+        risco_uuid = _parametro(self.request, "risco", serializers.UUIDField())
         if risco_uuid:
             queryset = queryset.filter(risco__uuid=risco_uuid)
         return queryset.order_by("id")
@@ -480,7 +486,7 @@ class MonitoramentoViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         queryset = Monitoramento.objects.select_related("risco", "risco__setor").all()
-        risco_uuid = self.request.query_params.get("risco")
+        risco_uuid = _parametro(self.request, "risco", serializers.UUIDField())
         if risco_uuid:
             queryset = queryset.filter(risco__uuid=risco_uuid)
         return queryset.order_by("-data_verificacao")
