@@ -19,6 +19,18 @@
 - **Cada unidade cuida do que é seu.** Todos os gestores consultam os riscos, mas a API só aceita alterações de quem está vinculado à unidade.
 - **Parte da estrutura real da universidade.** As unidades vêm da base oficial da UFSM, e os riscos se ligam aos objetivos do Plano de Desenvolvimento Institucional (PDI).
 
+## Telas
+
+**Matriz de riscos.** Mostra quantos riscos há em cada combinação de probabilidade e impacto, depois dos controles.
+
+![Matriz 5x5 com 26 riscos distribuídos por probabilidade e impacto](images/portfolio/2-matriz-5x5.png)
+
+| Matriz filtrada por unidade | Avaliação no cadastro de um risco |
+|---|---|
+| ![Matriz de riscos do Centro de Ciências Rurais](images/portfolio/3-mapa-por-unidade.png) | ![Etapa de avaliação, com risco inerente 20 e residual 8](images/portfolio/4-cadastro-de-risco.png) |
+
+<sub>Dados fictícios.</sub>
+
 ## Funcionalidades
 
 | Área | O que faz |
