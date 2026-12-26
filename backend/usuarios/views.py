@@ -6,7 +6,7 @@ from django.contrib.auth import authenticate
 from django.core.mail import send_mail
 from django.db.models import Q
 from django.utils import timezone
-from rest_framework import generics, status, viewsets
+from rest_framework import generics, serializers, status, viewsets
 from rest_framework.authtoken.models import Token
 from rest_framework.decorators import action
 from rest_framework.pagination import PageNumberPagination
@@ -15,6 +15,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import SimpleRateThrottle
 from rest_framework.views import APIView
 
+from .autenticacao import emitir_token
 from .models import CodigoRecuperacao, UnidadeOrganizacional, Usuario
 from .serializers import (
     AdminEditarUsuarioSerializer,
@@ -22,6 +23,7 @@ from .serializers import (
     RegistroUsuarioSerializer,
     UnidadeOrganizacionalSerializer,
     UsuarioSerializer,
+    validar_senha,
 )
 
 
@@ -42,25 +44,33 @@ def _query_int(request, nome, padrao):
         return padrao
 
 
-class _LimitePorEmail(SimpleRateThrottle):
+class _LimitePorConta(SimpleRateThrottle):
     """
-    Limita tentativas pelo e-mail alvo, e não pelo IP, que é fácil de trocar.
+    Limita tentativas pela conta alvo, e não pelo IP, que é fácil de trocar.
     """
+    campo = 'email'
+
     # ponytail: usa o cache padrão do Django (memória, por processo);
     # com vários workers, configurar um cache compartilhado (ex.: Redis).
     def get_cache_key(self, request, view):
-        email = request.data.get('email')
-        if not email:
+        conta = request.data.get(self.campo)
+        if not conta:
             return None
-        return self.cache_format % {'scope': self.scope, 'ident': str(email).lower()}
+        return self.cache_format % {'scope': self.scope, 'ident': str(conta).strip().lower()}
 
 
-class LimiteEnvioCodigo(_LimitePorEmail):
+class LimiteLogin(_LimitePorConta):
+    campo = 'siape'
+    scope = 'login'
+    rate = '10/min'
+
+
+class LimiteEnvioCodigo(_LimitePorConta):
     scope = 'recuperacao_envio'
     rate = '10/hour'
 
 
-class LimiteTentativaCodigo(_LimitePorEmail):
+class LimiteTentativaCodigo(_LimitePorConta):
     """Compartilhado entre validar e redefinir: ambos permitem testar códigos."""
     scope = 'recuperacao_tentativa'
     rate = '20/hour'
@@ -160,9 +170,6 @@ class RedefinirSenhaView(APIView):
         if nova_senha != confirmacao:
             return Response({'erro': 'As senhas não coincidem.'}, status=status.HTTP_400_BAD_REQUEST)
 
-        if len(nova_senha) < 8:
-            return Response({'erro': 'A senha deve ter pelo menos 8 caracteres.'}, status=status.HTTP_400_BAD_REQUEST)
-
         try:
             # Valida o código uma última vez por segurança
             registro = CodigoRecuperacao.objects.get(email=email, codigo=codigo)
@@ -175,14 +182,18 @@ class RedefinirSenhaView(APIView):
             
             # Atualiza a senha do usuário
             usuario = Usuario.objects.get(email=email)
+            validar_senha(nova_senha, usuario)
             usuario.set_password(nova_senha)
             usuario.save()
+            Token.objects.filter(user=usuario).delete()  # encerra sessões abertas
             
             # Remove o código usado
             registro.delete()
             
             return Response({'mensagem': 'Senha redefinida com sucesso!'})
             
+        except serializers.ValidationError as erro:
+            return Response({'erro': ' '.join(erro.detail)}, status=status.HTTP_400_BAD_REQUEST)
         except (CodigoRecuperacao.DoesNotExist, Usuario.DoesNotExist):
             return Response({'erro': 'Dados inválidos ou sessão expirada.'}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -364,6 +375,7 @@ class LoginView(APIView):
     Retorna o Token de acesso e dados básicos do usuário.
     """
     permission_classes = [AllowAny]
+    throttle_classes = [LimiteLogin]
 
     def post(self, request, *args, **kwargs):
         siape = request.data.get('siape')
@@ -373,15 +385,23 @@ class LoginView(APIView):
         usuario = authenticate(request, username=siape, password=senha)
         
         if usuario is not None:
-            token, _ = Token.objects.get_or_create(user=usuario)
             return Response({
-                'token': token.key,
+                'token': emitir_token(usuario),
                 'usuario': UsuarioSerializer(usuario).data
             })
         return Response(
             {'erro': 'SIAPE ou senha inválidos.'},
             status=status.HTTP_400_BAD_REQUEST
         )
+
+
+class LogoutView(APIView):
+    """Invalida o token no servidor, encerrando a sessão em todos os dispositivos."""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        Token.objects.filter(user=request.user).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class UsuarioLogadoView(APIView):
@@ -406,10 +426,15 @@ class UsuarioLogadoView(APIView):
         serializador.save()
         
         # Retorna os dados atualizados usando o serializador de exibição
-        return Response({
+        resposta = {
             "mensagem": "Perfil atualizado com sucesso!",
-            "usuario": UsuarioSerializer(request.user).data
-        })
+            "usuario": UsuarioSerializer(request.user).data,
+        }
+        if serializador.validated_data.get('nova_senha'):
+            # Encerra as outras sessões e mantém apenas a atual, com um token novo
+            Token.objects.filter(user=request.user).delete()
+            resposta["token"] = emitir_token(request.user)
+        return Response(resposta)
 
 
 SetorViewSet = UnidadeOrganizacionalViewSet

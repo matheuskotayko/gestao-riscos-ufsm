@@ -8,13 +8,11 @@ import api from '../../services/api';
 import { getApiErrorMessage } from '../../utils/getApiErrorMessage';
 import './styles.css';
 
-const SENHA_PLACEHOLDER = 'Senha@12345';
-
 const FORM_VAZIO = {
   siape: '',
   nome: '',
   email: '',
-  senha: SENHA_PLACEHOLDER,
+  senha: '',
   cargo: 'gestor',
   id_setores: [],
 };

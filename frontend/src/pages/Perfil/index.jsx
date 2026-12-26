@@ -137,6 +137,8 @@ const Perfil = () => {
 
     if (formData.senha_atual) {
       payload.senha_atual = formData.senha_atual;
+    }
+    if (formData.nova_senha || formData.confirmacao_senha) {
       payload.nova_senha = formData.nova_senha;
       payload.confirmacao_senha = formData.confirmacao_senha;
     }
@@ -149,6 +151,9 @@ const Perfil = () => {
         message: 'Suas informacoes foram salvas com sucesso.',
       });
       updateUser(response.data.usuario);
+      if (response.data.token) {
+        localStorage.setItem('@SIGR:token', response.data.token);
+      }
       
       // Limpa campos de senha
       setFormData(prev => ({
@@ -158,10 +163,7 @@ const Perfil = () => {
         confirmacao_senha: ''
       }));
     } catch (err) {
-      const msg = err.response?.data?.erro ||
-                  Object.values(err.response?.data || {})[0] ||
-                  getApiErrorMessage(err, 'perfil');
-      setError(typeof msg === 'string' ? msg : JSON.stringify(msg));
+      setError(getApiErrorMessage(err, 'perfil'));
     } finally {
       setLoading(false);
     }
@@ -283,6 +285,7 @@ const Perfil = () => {
                   onChange={handleChange}
                   placeholder="••••••••" 
                 />
+                <span className="input-caption">Obrigatória para alterar o e-mail ou a senha.</span>
               </div>
 
               <div className="form-group">

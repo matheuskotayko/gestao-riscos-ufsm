@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import api from '../../services/api';
 import './styles.css';
 
 const Sidebar = () => {
@@ -42,7 +43,9 @@ const Sidebar = () => {
     return name[0].toUpperCase();
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    // Encerra a sessão no servidor; se falhar, ainda sai neste navegador
+    await api.post('/usuarios/logout/').catch(() => {});
     logout();
     navigate('/login');
   };

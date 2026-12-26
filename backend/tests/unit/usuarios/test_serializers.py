@@ -36,6 +36,7 @@ class TestAtualizarPerfilSerializer:
             instance=usuario_superuser,
             data={
                 "email": "novo.email@ufsm.br",
+                "senha_atual": "senha_admin",
                 "id_setores": [setor_secundario.id],
             },
             partial=True,

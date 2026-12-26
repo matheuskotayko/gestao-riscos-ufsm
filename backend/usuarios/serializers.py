@@ -1,6 +1,17 @@
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
 from .models import UnidadeOrganizacional, Usuario
+
+
+def validar_senha(senha, usuario=None):
+    """Aplica AUTH_PASSWORD_VALIDATORS e converte o erro para o formato do DRF."""
+    try:
+        validate_password(senha, usuario)
+    except DjangoValidationError as erro:
+        raise serializers.ValidationError(erro.messages) from erro
+    return senha
 
 
 class UnidadeOrganizacionalSerializer(serializers.ModelSerializer):
@@ -47,6 +58,9 @@ class RegistroUsuarioSerializer(serializers.ModelSerializer):
         model = Usuario
         fields = ['id', 'siape', 'senha', 'nome', 'email', 'id_setores', 'cargo']
 
+    def validate_senha(self, senha):
+        return validar_senha(senha)
+
     def create(self, dados_validados):
         senha = dados_validados.pop('password')
         setores = dados_validados.pop('setores', [])
@@ -91,6 +105,7 @@ class AdminEditarUsuarioSerializer(serializers.ModelSerializer):
         setores = validated_data.pop('setores', None)
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
+        instance.save()
         if setores is not None:
             instance.setores.set(setores)
             instance.atualizar_prazo_sem_equipe()
@@ -99,7 +114,7 @@ class AdminEditarUsuarioSerializer(serializers.ModelSerializer):
 
 class AtualizarPerfilSerializer(serializers.ModelSerializer):
     """
-    Serializer para atualização do perfil com validação de senha atual.
+    Serializer para atualização do perfil. Trocar e-mail ou senha exige a senha atual.
     """
     senha_atual = serializers.CharField(write_only=True, required=False)
     nova_senha = serializers.CharField(write_only=True, min_length=8, required=False)
@@ -126,19 +141,25 @@ class AtualizarPerfilSerializer(serializers.ModelSerializer):
         confirmacao = data.get('confirmacao_senha')
         senha_atual = data.get('senha_atual')
 
-        # Se tentar mudar a senha, valida requisitos
-        if nova_senha or confirmacao or senha_atual:
+        muda_senha = bool(nova_senha or confirmacao)
+        muda_email = 'email' in data and data['email'] != self.instance.email
+
+        # O e-mail recebe o código de recuperação: trocá-lo equivale a poder trocar a senha
+        if muda_senha or muda_email:
             if not senha_atual:
-                raise serializers.ValidationError({"senha_atual": "A senha atual é obrigatória para definir uma nova."})
-            
+                raise serializers.ValidationError(
+                    {"senha_atual": "Informe a senha atual para alterar o e-mail ou a senha."}
+                )
             if not self.instance.check_password(senha_atual):
                 raise serializers.ValidationError({"senha_atual": "Senha atual incorreta."})
 
+        if muda_senha:
             if nova_senha != confirmacao:
                 raise serializers.ValidationError({"confirmacao_senha": "A nova senha e a confirmação não coincidem."})
-            
-            if not nova_senha:
-                raise serializers.ValidationError({"nova_senha": "A nova senha não pode estar vazia."})
+            try:
+                validar_senha(nova_senha, self.instance)
+            except serializers.ValidationError as erro:
+                raise serializers.ValidationError({"nova_senha": erro.detail}) from erro
 
         return data
 
