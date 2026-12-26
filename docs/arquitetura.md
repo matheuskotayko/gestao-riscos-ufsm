@@ -125,7 +125,7 @@ No app `riscos`, os principais models são:
 
 - `DesafioPDI`, `ObjetivoPDI` e `Macroprocesso`: estrutura estratégica usada para classificar riscos.
 - `Risco`: registro principal do plano de risco. Possui campo `uuid` (identificador público). Suporta soft delete; ao ser desativado, propaga a desativação em cascata para `PlanoAcao` e `Monitoramento`.
-- `PlanoAcao`: tratamento do risco, seguindo a lógica de ação/resposta. Possui campo `progresso` (0–100), calculado automaticamente pelo status da ação mas sobrescritível manualmente. Suporta soft delete.
+- `PlanoAcao`: tratamento do risco, seguindo a lógica de ação/resposta. Possui campo `progresso` (0–100), informado pelo gestor e levado a 100 quando a ação é concluída. Suporta soft delete.
 - `Monitoramento`: acompanhamento contínuo de um risco. Suporta soft delete.
 - `HistoricoPlano`: log imutável de alterações em um plano de risco. Registra `usuario_nome`, `data_hora` e `descricao` de cada ação (criação, edição, duplicação). Ordenado por `data_hora` e `id` decrescentes para garantir ordenação estável.
 
@@ -164,7 +164,7 @@ No app `riscos`, existem endpoints para:
 - listagem de desafios, objetivos e macroprocessos;
 - busca expandida: evento, causa, consequência, macroprocesso, objetivo e responsável;
 - ordenação por data, nível de risco (inerente e residual) e prazo;
-- auto-progresso: atualização automática do campo `progresso` do `PlanoAcao` com base no `status`;
+- auto-progresso: o campo `progresso` do `PlanoAcao` vira 100 quando a ação é concluída;
 - dashboard consolidada;
 - estatísticas;
 - exportação em PDF e Excel (plano individual e lista filtrada);
@@ -199,6 +199,8 @@ O fluxo é:
 3. O frontend salva o token em `localStorage`.
 4. O cliente Axios adiciona `Authorization: Token <token>` nas rotas protegidas.
 5. Se a API retornar `401`, o frontend limpa a sessão local e redireciona para login.
+
+O token vale 12 horas a partir do último login (`usuarios/autenticacao.py`). Sair, redefinir ou trocar a senha o invalida no servidor. Login e recuperação de senha têm limite de tentativas por conta; a contagem usa o cache padrão do Django, em memória, então mais de um processo exige um cache compartilhado.
 
 O método `is_active` do model `Usuario` implementa bloqueio automático por ausência de setor: se `sem_equipe_desde` estiver preenchido e tiver passado mais de 7 dias, `is_active` retorna `False`, causando `401` em qualquer requisição autenticada. Superusuários são isentos dessa regra.
 
@@ -240,7 +242,7 @@ Cada `ObjetivoPDI` pertence a um `DesafioPDI`. No frontend, a criação e ediç�
 
 ### Planos de ação
 
-O `PlanoAcao` representa o tratamento do risco. Ele também é usado em filtros por período e na exibição de datas na dashboard. O campo `progresso` é atualizado automaticamente (0 para "Não iniciada", 50 para "Em andamento", 100 para "Concluída"/"Atrasada"), mas pode ser sobrescrito manualmente.
+O `PlanoAcao` representa o tratamento do risco. Ele também é usado em filtros por período e na exibição de datas na dashboard. O campo `progresso` é informado pelo gestor e vira 100 quando o status passa a "Concluída".
 
 ## Arquitetura do frontend
 
@@ -293,11 +295,21 @@ frontend/vite.config.js
 
 ## Arquivos estáticos em produção
 
-O projeto usa **WhiteNoise** para servir arquivos estáticos diretamente pelo Django em produção, sem necessidade de Nginx dedicado. O middleware está configurado logo após `SecurityMiddleware` em `settings.py`, e `STATIC_ROOT` aponta para `staticfiles/` na raiz do projeto. Antes de publicar, execute:
+O projeto usa **WhiteNoise** para servir os arquivos estáticos do Django, como os do painel administrativo. O middleware está configurado logo após `SecurityMiddleware` em `settings.py`, e `STATIC_ROOT` aponta para `staticfiles/` na raiz do projeto. A imagem Docker já os coleta no build. Fora dela, execute antes de publicar:
 
 ```bash
 python manage.py collectstatic
 ```
+
+## Docker
+
+| Serviço | Imagem | Papel |
+|---|---|---|
+| `db` | `postgres:16-alpine` | Banco de dados |
+| `backend` | `Dockerfile` | Aplica as migrations e serve a API com Gunicorn |
+| `frontend` | `frontend/Dockerfile` | Compila o React e o serve com Nginx, que repassa `/api` ao backend |
+
+Backend e frontend rodam sem usuário root. O `docker-compose.yml` é um ambiente de demonstração: liga `SEED_DEMO`, que recria os dados fictícios a cada início, e só abre as portas na própria máquina.
 
 ## Dados iniciais e comandos de apoio
 

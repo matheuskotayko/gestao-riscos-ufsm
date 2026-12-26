@@ -7,7 +7,7 @@ Esta página descreve a instalação do projeto em **Windows 11** e em sistemas 
 Antes de executar o projeto, tenha instalado:
 
 - Python 3.11 ou 3.12;
-- Node.js 20.19+, 22.13+ ou 24+;
+- Node.js 22.13+ ou 24+;
 - Docker com suporte a Compose;
 - Git.
 
@@ -70,6 +70,7 @@ DATABASE_USER=postgres
 DATABASE_PASSWORD=postgres
 DATABASE_HOST=localhost
 DATABASE_PORT=5433
+SECRET_KEY=django-insecure-development-only-key
 DEBUG=True
 ```
 
@@ -90,7 +91,7 @@ python manage.py migrate
 
 ## 7. Popular dados de apresentação (opcional)
 
-Para limpar o banco e inserir dados realistas prontos para demonstração:
+Para limpar o banco e inserir dados realistas prontos para demonstração. O comando **apaga todos os usuários e riscos** e só roda com `DEBUG=True` ou `SEED_DEMO=true`:
 
 ```bash
 python manage.py seed_apresentacao
@@ -116,7 +117,7 @@ Instale as dependências do frontend:
 
 ```bash
 cd frontend
-npm install
+npm ci
 cd ..
 ```
 

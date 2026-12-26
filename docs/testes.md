@@ -51,6 +51,8 @@ Arquivos atualmente presentes:
 - `backend/tests/component/usuarios/test_normalizar_setores_legados.py`
 - `backend/tests/component/usuarios/test_views.py`
 - `backend/tests/component/riscos/test_views.py`
+- `backend/tests/component/riscos/test_entradas_invalidas.py`
+- `backend/tests/component/usuarios/test_sessao_e_senha.py`
 - `backend/tests/component/test_permissoes_escrita.py`
 
 ### Integracao
@@ -216,7 +218,7 @@ Nesta documentacao, estamos tratando como **testes de componente** aqueles que v
 - soft delete: risco desativado retorna 404 para gestores
 - superusuario ve riscos desativados com `?incluir_inativos=true`
 - `TestRiscoSerializerCamposComputados`: campos `nivel_risco` e `nivel_residual` calculados e expostos no serializer
-- `TestPlanoAcaoAutoProgresso`: campo `progresso` atualizado automaticamente conforme o `status` da acao
+- `TestPlanoAcaoAutoProgresso`: campo `progresso` vira 100 ao concluir a acao
 - `TestDuplicarRisco`: endpoint `POST /{uuid}/duplicar/` cria copia do risco com planos de acao; retorna UUID distinto do original
 - `TestHistoricoPlano`: endpoint `GET /{uuid}/historico/` retorna entradas em ordem decrescente; registra historico na criacao e edicao do plano
 - `TestMonitoramentoViewSet`: criacao e listagem de monitoramentos com filtro por UUID do risco; campo `risco` aceita UUID

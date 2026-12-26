@@ -47,7 +47,14 @@ Navegador ──> React + Vite ──/api──> Django REST Framework ──> P
                                           └──> PDF (ReportLab)
 ```
 
-O login usa a matrícula SIAPE e devolve um token, enviado pelo frontend nas chamadas seguintes. Regras de permissão e cálculo de risco ficam no backend. Mais detalhes em [Arquitetura](docs/arquitetura.md).
+O login usa a matrícula SIAPE e devolve um token, enviado pelo frontend nas chamadas seguintes. Regras de permissão e cálculo de risco ficam no backend. No Docker, o Nginx entrega o frontend e repassa `/api` ao Gunicorn. Mais detalhes em [Arquitetura](docs/arquitetura.md).
+
+### Segurança
+
+- **Permissões no servidor:** cada gravação confere o perfil e o vínculo do usuário com a unidade.
+- **Sessões curtas:** o token vale 12 horas a partir do login, e sair ou trocar a senha o invalida.
+- **Força bruta:** login e recuperação de senha têm limite de tentativas por conta.
+- **Seguro por padrão:** sem `SECRET_KEY` o backend não inicia, e `DEBUG` vem desligado.
 
 ## Como rodar
 
@@ -66,7 +73,7 @@ Acesse `http://localhost:5173` e entre com um dos usuários de demonstração. A
 | Administrador | `9108567` |
 | Gestor administrador | `6047192` |
 
-> **Atenção:** este ambiente é só para demonstração. A cada `docker compose up`, os usuários e riscos são **apagados** e recriados com dados fictícios. Não use este Compose, nem essas credenciais, em produção.
+> **Atenção:** este ambiente é só para demonstração. A cada início do backend, os usuários e riscos são **apagados** e recriados com dados fictícios (`SEED_DEMO`). Não use este Compose, nem essas credenciais, em produção.
 
 Para encerrar, rode `docker compose down`. Para rodar o backend e o frontend sem Docker, siga o [guia de instalação](docs/instalacao.md).
 
@@ -76,10 +83,11 @@ O backend lê as variáveis do ambiente ou de um `.env` na raiz. O modelo está 
 
 | Variável | Padrão | Uso |
 |---|---|---|
-| `SECRET_KEY` | chave de desenvolvimento | Chave do Django. **Troque em produção** |
-| `DEBUG` | `True` | Use `False` em produção |
-| `ALLOWED_HOSTS` | `*` | Domínios aceitos, separados por vírgula |
-| `CORS_ALLOW_ALL_ORIGINS` | `True` | Use `False` em produção |
+| `SECRET_KEY` | nenhum | Chave do Django. **Obrigatória** quando `DEBUG=False` |
+| `DEBUG` | `False` | `True` só em desenvolvimento |
+| `ALLOWED_HOSTS` | vazio | Domínios aceitos, separados por vírgula. **Obrigatória** em produção |
+| `CORS_ALLOWED_ORIGINS` | vazio | Origens externas que podem chamar a API, separadas por vírgula |
+| `SEED_DEMO` | desligado | `true` recria os dados fictícios no Docker, **apagando os atuais** |
 | `DATABASE_NAME`, `DATABASE_USER`, `DATABASE_PASSWORD`, `DATABASE_HOST`, `DATABASE_PORT` | PostgreSQL local | Conexão com o banco |
 | `EMAIL_BACKEND`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | e-mail impresso no terminal | Envio do código de recuperação de senha |
 

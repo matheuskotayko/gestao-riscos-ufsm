@@ -17,13 +17,19 @@ O projeto utiliza **Token Authentication** com Django REST Framework. Rotas publ
 
 - `POST /api/usuarios/login/`
   - autentica um usuario com `siape` e `senha`;
-  - retorna o token de acesso e os dados do usuario.
+  - retorna o token de acesso e os dados do usuario;
+  - o token vale 12 horas a partir do ultimo login;
+  - limite de 10 tentativas por minuto por SIAPE.
+
+- `POST /api/usuarios/logout/`
+  - invalida o token, encerrando a sessao em todos os dispositivos.
 
 - `GET /api/usuarios/me/`
   - retorna os dados do usuario autenticado: `uuid`, `siape`, `nome`, `email`, `setores`, `cargo`, `ativo`, `is_superuser` e `sem_equipe_desde`.
 
 - `PATCH /api/usuarios/me/`
-  - atualiza e-mail e senha do usuario autenticado;
+  - atualiza e-mail e senha do usuario autenticado; ambos exigem `senha_atual`;
+  - ao trocar a senha, as outras sessoes sao encerradas e a resposta traz um novo `token`;
   - o campo `id_setores` (unidade/departamento) so pode ser alterado pelo superusuario; gestores comuns nao podem trocar o proprio setor via este endpoint.
 
 ---
@@ -75,6 +81,7 @@ O projeto utiliza **Token Authentication** com Django REST Framework. Rotas publ
 | `search`    | string | Busca por nome, sigla ou label da unidade |
 | `centro`    | string | Filtra pelo campo `sigla_centro`          |
 | `tipo`      | string | Filtra pelo campo `tipo_unidade`          |
+| `incluir_inativas` | bool | `true` inclui unidades desativadas  |
 | `page`      | int    | Numero da pagina (default: 1)             |
 | `page_size` | int    | Itens por pagina (default: 20)            |
 
@@ -104,7 +111,8 @@ O projeto utiliza **Token Authentication** com Django REST Framework. Rotas publ
   - valida o codigo recebido (expira em 1 minuto).
 
 - `POST /api/usuarios/recuperar-senha/redefinir/`
-  - redefine a senha com o codigo validado;
+  - redefine a senha com o codigo validado e encerra as sessoes abertas;
+  - recusa senhas curtas, comuns ou so com numeros;
   - `validar/` e `redefinir/` compartilham o limite de 20 tentativas por hora por e-mail.
 
 ---
@@ -227,7 +235,7 @@ Rotas somente leitura.
   - lista e cria planos de acao vinculados a um risco;
   - suporta filtro `?risco=<uuid>` para retornar apenas as acoes de um plano especifico;
   - no payload de criacao, o campo `risco` aceita o UUID do risco (nao o ID interno);
-  - campo `progresso` (0–100): calculado automaticamente com base no status da acao, mas pode ser sobrescrito manualmente.
+  - campo `progresso` (0–100): informado pelo gestor; vira 100 quando o status passa a `Concluída`.
 
 - `GET|PATCH|DELETE /api/riscos/acoes/{id}/`
   - detalha, atualiza ou desativa (soft delete) um plano de acao.
