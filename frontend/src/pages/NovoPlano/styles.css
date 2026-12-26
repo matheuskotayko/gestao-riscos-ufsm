@@ -145,16 +145,6 @@
   gap: 24px;
 }
 
-.matrix-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 40px;
-  margin: 32px 0;
-  padding: 24px;
-  background: #f8f9fa;
-  border-radius: 12px;
-}
-
 .matrix-section h4 {
   margin-bottom: 16px;
   font-size: 14px;
@@ -243,13 +233,19 @@
   color: var(--primary-blue);
 }
 
-.slider-input {
+/* .form-group: vence o estilo de campo de texto, que desenharia uma caixa na barra */
+.form-group .slider-input {
   width: 100%;
   height: 6px;
+  padding: 0;
+  border: none;
   background: #e2e8f0;
   border-radius: 5px;
   appearance: none;
-  outline: none;
+}
+
+:root[data-theme='dark'] .form-group .slider-input {
+  background: var(--border-strong);
 }
 
 .slider-input::-webkit-slider-thumb {
@@ -442,7 +438,6 @@
     padding: 28px 24px;
   }
 
-  .matrix-grid,
   .evaluation-grid {
     grid-template-columns: 1fr;
     gap: 24px;
@@ -495,7 +490,6 @@
   }
 
   .input-row,
-  .matrix-grid,
   .evaluation-grid {
     grid-template-columns: 1fr;
     gap: 18px;
@@ -531,10 +525,6 @@
   .form-group textarea {
     padding: 12px 14px;
     font-size: 16px;
-  }
-
-  .matrix-grid {
-    padding: 16px;
   }
 
   .preview-value {

@@ -70,13 +70,10 @@ button {
   font-family: inherit;
 }
 
-input {
-  font-family: inherit;
-}
-
 input,
 select,
 textarea {
+  font-family: inherit;
   background-color: var(--surface-input);
   color: var(--text-primary);
 }
