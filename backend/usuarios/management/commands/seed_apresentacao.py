@@ -8,9 +8,11 @@ Limpa usuários e planos existentes e recria dados realistas para demonstração
 - Senha padrão para todos: 12345678
 """
 
+import os
 from datetime import date
 
-from django.core.management.base import BaseCommand
+from django.conf import settings
+from django.core.management.base import BaseCommand, CommandError
 from rest_framework.authtoken.models import Token
 
 from riscos.models import Macroprocesso, Monitoramento, ObjetivoPDI, PlanoAcao, Risco
@@ -611,6 +613,10 @@ class Command(BaseCommand):
     )
 
     def handle(self, *args, **options):
+        # Este comando apaga todos os usuários e riscos: nunca pode rodar em produção
+        if not settings.DEBUG and os.environ.get("SEED_DEMO") != "true":
+            raise CommandError("Bloqueado fora do ambiente de demonstração (DEBUG=True ou SEED_DEMO=true).")
+
         self.stdout.write("→ Importando unidades oficiais da UFSM...")
         importar_unidades_csv(Setor, desativar_legado=True)
 

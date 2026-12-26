@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 # Carrega o arquivo .env da raiz do projeto
@@ -8,11 +9,21 @@ load_dotenv(override=True)
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
-SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-development-only-key')
 
-DEBUG = os.environ.get('DEBUG', 'True') == 'True'
+def _lista(nome):
+    return [item.strip() for item in os.environ.get(nome, '').split(',') if item.strip()]
 
-ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '*').split(',')
+
+# Seguro por padrão: o modo de desenvolvimento precisa ser ligado no .env
+DEBUG = os.environ.get('DEBUG', 'False') == 'True'
+
+SECRET_KEY = os.environ.get('SECRET_KEY')
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured('Defina SECRET_KEY no ambiente ou no arquivo .env.')
+    SECRET_KEY = 'django-insecure-development-only-key'
+
+ALLOWED_HOSTS = _lista('ALLOWED_HOSTS')
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -107,7 +118,8 @@ STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-CORS_ALLOW_ALL_ORIGINS = os.environ.get('CORS_ALLOW_ALL_ORIGINS', 'True') == 'True'
+CORS_ALLOW_ALL_ORIGINS = os.environ.get('CORS_ALLOW_ALL_ORIGINS', str(DEBUG)) == 'True'
+CORS_ALLOWED_ORIGINS = _lista('CORS_ALLOWED_ORIGINS')
 
 # Configuração de e-mail
 # Em desenvolvimento: usa o backend de console (imprime no terminal, sem SMTP)
