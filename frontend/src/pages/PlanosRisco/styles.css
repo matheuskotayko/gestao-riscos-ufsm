@@ -82,7 +82,6 @@
   letter-spacing: 0.02em;
 }
 
-.stat-badge.positive { background: #e6fffa; color: #057a55; }
 .stat-badge.critical { background: #fff5f5; color: #c81e1e; border: 1px solid #feb2b2; }
 .stat-badge.queue { background: #f0f7ff; color: #1c64f2; border: 1px solid #a4cafe; }
 .stat-badge.target { background: #f3faf7; color: #057a55; border: 1px solid #def7ec; }
